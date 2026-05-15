@@ -1,0 +1,73 @@
+@startuml Evening Check-in Flow
+actor User
+participant Scheduler
+participant "SendEveningCheckInUseCase" as EveningUC
+participant "UserRepository" as URepo
+participant "HabitRepository" as HRepo
+participant "Notifier" as Notif
+participant "Telegram" as TG
+participant "CallbackHandler" as CBHandler
+
+Scheduler -> EveningUC: Execute() every minute
+activate EveningUC
+  EveningUC -> URepo: ListAll()
+  activate URepo
+    URepo --> EveningUC: [users]
+  deactivate URepo
+
+  loop for each user
+    Note over EveningUC: Convert UTC to user's timezone\nCheck if local time = 20:00
+    EveningUC -> HRepo: ListByUser(user.ID(), archived=false)
+    activate HRepo
+      HRepo --> EveningUC: [habits]
+    deactivate HRepo
+
+    loop for each habit
+      EveningUC -> EveningUC: Build callback: checkin:{habitID}:yes/no
+      EveningUC -> Notif: SendEveningCheckIn(user.TelegramID(), msg, cb)
+      activate Notif
+        Notif -> TG: Send inline keyboard (Да/Нет)
+        TG --> User: Display poll with buttons
+      deactivate Notif
+
+      EveningUC -> HRepo: CreatePendingCheckin(habitID, user.ID(), dueAt=now+12h)
+      activate HRepo
+      deactivate HRepo
+    end
+  end
+deactivate EveningUC
+
+... User presses button sometime later ...
+
+User -> TG: Click button (callback)
+TG -> CBHandler: CallbackQuery(data, userID)
+activate CBHandler
+  CBHandler -> EveningUC: HandleCheckInResponse(habitID, userTelegramID, answer)
+  activate EveningUC
+    alt answer == "yes"
+      EveningUC -> HRepo: GetByID(habitID)
+      HRepo --> EveningUC: habit
+      EveningUC -> EveningUC: habit.MarkCompleted(now)
+      EveningUC -> HRepo: AppendHistory(habitID, now)
+      EveningUC -> HRepo: DeletePendingCheckin(habitID)
+      EveningUC -> HRepo: Update(habit)
+      Note over EveningUC: ✅ Completion recorded
+    else answer == "no" or no response
+      EveningUC -> HRepo: GetByID(habitID)
+      HRepo --> EveningUC: habit
+      EveningUC -> EveningUC: burned = habit.BurnLife(now)
+      EveningUC -> HRepo: DeletePendingCheckin(habitID)
+      EveningUC -> HRepo: Update(habit)
+
+      alt burned
+        EveningUC -> Notif: SendMorning(userTelegramID, "Life burned notification")
+        Note over EveningUC: ❌ Life burned!
+      end
+    end
+  deactivate EveningUC
+
+  CBHandler -> TG: Answer callback (✅ saved)
+deactivate CBHandler
+
+@enduml
+

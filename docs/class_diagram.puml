@@ -1,0 +1,193 @@
+@startuml HabitBot Class Diagram
+!theme plain
+skinparam classBackgroundColor #FEFCE8
+skinparam classBorderColor #333
+skinparam backgroundColor #FFFFFF
+
+package "domain.entity" {
+  class User {
+    - id: int64
+    - telegramID: int64
+    - timezone: string
+    - createdAt: time.Time
+    ---
+    + ID() int64
+    + TelegramID() int64
+    + Timezone() string
+    + CreatedAt() time.Time
+    + SetID(id int64)
+  }
+
+  class Habit {
+    - id: HabitID
+    - userID: int64
+    - title: string
+    - createdAt: time.Time
+    - archived: bool
+    - lives: Lives
+    - lastCompletionDate: *time.Time
+    - history: []time.Time
+    ---
+    + ID() HabitID
+    + UserID() int64
+    + Title() string
+    + CreatedAt() time.Time
+    + IsArchived() bool
+    + Lives() Lives
+    + LastCompletionDate() *time.Time
+    + History() []time.Time
+    + MarkCompleted(completedAt time.Time)
+    + BurnLife(now time.Time) bool
+    + RestoreLives(now time.Time)
+    + SetArchived(archived bool)
+    + AppendToHistory(t time.Time)
+    + SetLives(lives Lives)
+    + SetLastCompletionDate(t *time.Time)
+    + DaysPassed(now time.Time) int
+  }
+}
+
+package "domain.valueobject" {
+  class HabitID {
+    + NewHabitID() HabitID
+  }
+
+  class Lives {
+    + Count: int
+    + LastUpdateDate: time.Time
+    ---
+    + CanRestore(now time.Time) int
+    + Restore(now time.Time) Lives
+    + NewLives(count int, lastUpdate time.Time) (Lives, error)
+  }
+}
+
+package "domain.repository" {
+  interface UserRepository {
+    + GetByTelegramID(telegramID int64) (*User, error)
+    + Save(user *User) error
+    + ListAll() ([]*User, error)
+  }
+
+  interface HabitRepository {
+    + Create(h *Habit) error
+    + GetByID(id HabitID) (*Habit, error)
+    + ListByUser(userID int64, includeArchived bool) ([]*Habit, error)
+    + Update(h *Habit) error
+    + Archive(id HabitID) error
+    + AppendHistory(id HabitID, t time.Time) error
+    + CreatePendingCheckin(habitID HabitID, userID int64, dueAt time.Time) error
+    + ListPendingCheckinsDue(before time.Time) ([]PendingCheckin, error)
+    + DeletePendingCheckin(habitID HabitID) error
+  }
+
+  class PendingCheckin {
+    + HabitID: HabitID
+    + UserID: int64
+    + SentAt: time.Time
+    + DueAt: time.Time
+  }
+}
+
+package "application.usecase.daily" {
+  class SendMorningStatsUseCase {
+    - users: UserRepository
+    - habits: HabitRepository
+    - notifier: Notifier
+    - timeProvider: TimeProvider
+    - motivation: string
+    ---
+    + Execute() error
+  }
+
+  class SendEveningCheckInUseCase {
+    - users: UserRepository
+    - habits: HabitRepository
+    - notifier: Notifier
+    - timeProvider: TimeProvider
+    ---
+    + Execute() error
+    + HandleCheckInResponse(habitID HabitID, userTelegramID int64, answer string) error
+  }
+
+  class ProcessPendingCheckinsUseCase {
+    - habits: HabitRepository
+    - notifier: Notifier
+    - timeProvider: TimeProvider
+    ---
+    + Execute() error
+  }
+}
+
+package "application.port" {
+  interface Notifier {
+    + SendMorning(userTelegramID int64, message string) error
+    + SendEveningCheckIn(userTelegramID int64, message string, callbackData string) error
+  }
+  interface TimeProvider {
+    + NowUTC() time.Time
+  }
+}
+
+package "infrastructure.database" {
+  class PostgresHabitRepository {
+    - db: *sql.DB
+  }
+  class PostgresUserRepository {
+    - db: *sql.DB
+  }
+}
+
+package "infrastructure.telegram" {
+  class TelegramNotifier {
+    - bot: *tgbotapi.BotAPI
+  }
+  class DummyNotifier
+  class RealTimeProvider
+}
+
+package "infrastructure.memory" {
+  class InMemoryHabitRepo
+  class InMemoryUserRepo
+}
+
+package "delivery.telegram" {
+  class CallbackHandler {
+    - bot: *tgbotapi.BotAPI
+    - eveningUsecase: *SendEveningCheckInUseCase
+    ---
+    + HandleCallback(query *CallbackQuery) error
+  }
+}
+
+' Relationships
+UserRepository <|.. PostgresUserRepository
+UserRepository <|.. InMemoryUserRepo
+HabitRepository <|.. PostgresHabitRepository
+HabitRepository <|.. InMemoryHabitRepo
+Notifier <|.. TelegramNotifier
+Notifier <|.. DummyNotifier
+TimeProvider <|.. RealTimeProvider
+
+User "1" -- "0..*" Habit : owns
+Habit o-- Lives : contains
+Habit --> PendingCheckin : creates
+
+SendMorningStatsUseCase o-- UserRepository
+SendMorningStatsUseCase o-- HabitRepository
+SendMorningStatsUseCase o-- Notifier
+SendMorningStatsUseCase o-- TimeProvider
+
+SendEveningCheckInUseCase o-- UserRepository
+SendEveningCheckInUseCase o-- HabitRepository
+SendEveningCheckInUseCase o-- Notifier
+SendEveningCheckInUseCase o-- TimeProvider
+
+ProcessPendingCheckinsUseCase o-- HabitRepository
+ProcessPendingCheckinsUseCase o-- Notifier
+ProcessPendingCheckinsUseCase o-- TimeProvider
+
+CallbackHandler --> SendEveningCheckInUseCase
+
+@enduml
+
