@@ -8,15 +8,15 @@ import (
 
 // Habit представляет привычку пользователя.
 type Habit struct {
-	ID                 valueobject.HabitID `json:"id"`
-	UserID             int64               `json:"user_id"`
-	Title              string              `json:"title"`
-	CreatedAt          time.Time           `json:"created_at"`
-	Archived           bool                `json:"archived"`
-	Lives              valueobject.Lives   `json:"lives"`
-	LastCompletionDate *time.Time          `json:"last_completion_date"` // UTC
-	// History хранит даты, когда привычка была отмечена выполненной
-	History []time.Time `json:"history"`
+	id                 valueobject.HabitID
+	userID             int64
+	title              string
+	createdAt          time.Time
+	archived           bool
+	lives              valueobject.Lives
+	lastCompletionDate *time.Time // UTC
+	// history хранит даты, когда привычка была отмечена выполненной
+	history []time.Time
 }
 
 // NewHabit создаёт новую привычку с двумя жизнями по умолчанию.
@@ -26,47 +26,115 @@ func NewHabit(userID int64, title string, now time.Time) (*Habit, error) {
 		return nil, err
 	}
 	return &Habit{
-		ID:        valueobject.NewHabitID(),
-		UserID:    userID,
-		Title:     title,
-		CreatedAt: now.UTC(),
-		Archived:  false,
-		Lives:     lid,
-		History:   []time.Time{},
+		id:        valueobject.NewHabitID(),
+		userID:    userID,
+		title:     title,
+		createdAt: now.UTC(),
+		archived:  false,
+		lives:     lid,
+		history:   []time.Time{},
 	}, nil
 }
+
+// ==================== GETTERS ====================
+
+// ID возвращает идентификатор привычки.
+func (h *Habit) ID() valueobject.HabitID {
+	return h.id
+}
+
+// UserID возвращает ID пользователя-владельца привычки.
+func (h *Habit) UserID() int64 {
+	return h.userID
+}
+
+// Title возвращает название привычки.
+func (h *Habit) Title() string {
+	return h.title
+}
+
+// CreatedAt возвращает время создания привычки (UTC).
+func (h *Habit) CreatedAt() time.Time {
+	return h.createdAt
+}
+
+// IsArchived возвращает статус архивации привычки.
+func (h *Habit) IsArchived() bool {
+	return h.archived
+}
+
+// Lives возвращает текущее состояние жизней (копия структуры).
+func (h *Habit) Lives() valueobject.Lives {
+	return h.lives
+}
+
+// LastCompletionDate возвращает дату последнего выполнения (может быть nil).
+func (h *Habit) LastCompletionDate() *time.Time {
+	return h.lastCompletionDate
+}
+
+// History возвращает копию истории выполнений.
+func (h *Habit) History() []time.Time {
+	hist := make([]time.Time, len(h.history))
+	copy(hist, h.history)
+	return hist
+}
+
+// ==================== MUTATORS ====================
 
 // MarkCompleted отмечает привычку как выполненную в дату completedAt.
 // Сохраняет дату в истории и обновляет LastCompletionDate.
 func (h *Habit) MarkCompleted(completedAt time.Time) {
 	t := completedAt.UTC()
-	h.History = append(h.History, t)
-	h.LastCompletionDate = &t
+	h.history = append(h.history, t)
+	h.lastCompletionDate = &t
 }
 
 // BurnLife уменьшает количество жизней на 1 (если >0) и возвращает true если сгорела жизнь.
 func (h *Habit) BurnLife(now time.Time) bool {
-	if h.Lives.Count <= 0 {
+	if h.lives.Count <= 0 {
 		return false
 	}
-	h.Lives.Count--
-	h.Lives.LastUpdateDate = now.UTC()
+	h.lives.Count--
+	h.lives.LastUpdateDate = now.UTC()
 	return true
 }
 
 // RestoreLives пробует восстановить жизни согласно логике valueobject.Lives.Restore
 func (h *Habit) RestoreLives(now time.Time) {
-	h.Lives = h.Lives.Restore(now.UTC())
+	h.lives = h.lives.Restore(now.UTC())
 }
 
-// DaysPassed возвращает число дней прошедших с момента создания или с первой отметки.
+// SetArchived устанавливает статус архивации привычки.
+func (h *Habit) SetArchived(archived bool) {
+	h.archived = archived
+}
+
+// AppendToHistory добавляет дату в историю (используется при загрузке из БД).
+func (h *Habit) AppendToHistory(t time.Time) {
+	h.history = append(h.history, t)
+}
+
+// SetLives устанавливает Lives (для восстановления из БД).
+func (h *Habit) SetLives(lives valueobject.Lives) {
+	h.lives = lives
+}
+
+// SetLastCompletionDate устанавливает дату последнего выполнения (для восстановления из БД).
+func (h *Habit) SetLastCompletionDate(t *time.Time) {
+	h.lastCompletionDate = t
+}
+
+// ==================== BUSINESS LOGIC ====================
+
+// DaysPassed возвращает число дней прошедших с момента создания.
 // Если жизни == 0 — прогресс обнуляется.
 func (h *Habit) DaysPassed(now time.Time) int {
-	if h.Lives.Count <= 0 {
+	if h.lives.Count <= 0 {
 		return 0
 	}
-	// считаем от CreatedAt до now, округляя в днях
-	days := int(now.UTC().Truncate(24*time.Hour).Sub(h.CreatedAt.UTC().Truncate(24*time.Hour)).Hours() / 24)
+	// считаем от createdAt до now, округляя в днях
+	days := int(now.UTC().Truncate(24*time.Hour).Sub(h.createdAt.UTC().Truncate(24*time.Hour)).Hours() / 24)
 	if days < 0 {
 		days = 0
 	}
