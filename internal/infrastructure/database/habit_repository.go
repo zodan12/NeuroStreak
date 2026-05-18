@@ -223,7 +223,6 @@ func (r *PostgresHabitRepository) ListPendingCheckinsDue(before time.Time) ([]re
 		return nil, pkger.NewRepository("iteration failed: %v", err)
 	}
 
-
 	return pendings, nil
 }
 
@@ -257,5 +256,3 @@ func (r *PostgresHabitRepository) loadHistory(habitID valueobject.HabitID) ([]ti
 	}
 	return history, nil
 }
-
-

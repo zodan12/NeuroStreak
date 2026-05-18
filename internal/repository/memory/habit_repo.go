@@ -30,7 +30,7 @@ func NewInMemoryHabitRepo() *InMemoryHabitRepo {
 func (r *InMemoryHabitRepo) Create(h *entity.Habit) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.data[h.ID] = h
+	r.data[h.ID()] = h
 	return nil
 }
 
@@ -49,10 +49,10 @@ func (r *InMemoryHabitRepo) ListByUser(userID int64, includeArchived bool) ([]*e
 	defer r.mu.RUnlock()
 	res := make([]*entity.Habit, 0)
 	for _, h := range r.data {
-		if h.UserID != userID {
+		if h.UserID() != userID {
 			continue
 		}
-		if h.Archived && !includeArchived {
+		if h.IsArchived() && !includeArchived {
 			continue
 		}
 		res = append(res, h)
@@ -63,11 +63,11 @@ func (r *InMemoryHabitRepo) ListByUser(userID int64, includeArchived bool) ([]*e
 func (r *InMemoryHabitRepo) Update(h *entity.Habit) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	_, ok := r.data[h.ID]
+	_, ok := r.data[h.ID()]
 	if !ok {
 		return errors.New("not found")
 	}
-	r.data[h.ID] = h
+	r.data[h.ID()] = h
 	return nil
 }
 
@@ -78,7 +78,7 @@ func (r *InMemoryHabitRepo) Archive(id valueobject.HabitID) error {
 	if !ok {
 		return errors.New("not found")
 	}
-	h.Archived = true
+	h.SetArchived(true)
 	r.data[id] = h
 	return nil
 }
@@ -90,8 +90,8 @@ func (r *InMemoryHabitRepo) AppendHistory(id valueobject.HabitID, t time.Time) e
 	if !ok {
 		return errors.New("not found")
 	}
-	h.History = append(h.History, t.UTC())
-	h.LastCompletionDate = &t
+	h.AppendToHistory(t.UTC())
+	h.SetLastCompletionDate(&t)
 	r.data[id] = h
 	return nil
 }
@@ -116,47 +116,31 @@ func (r *InMemoryHabitRepo) CreatePendingCheckin(habitID valueobject.HabitID, us
 }
 
 func (r *InMemoryHabitRepo) ListPendingCheckinsDue(before time.Time) ([]repository.PendingCheckin, error) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	res := make([]repository.PendingCheckin, 0)
-	now := time.Now().UTC()
-	for i := 0; i < len(r.pendings); {
-		p := r.pendings[i]
-		if p.DueAt.Before(before) || p.DueAt.Equal(before) {
+	for _, p := range r.pendings {
+		if p.DueAt.Before(before) {
 			res = append(res, repository.PendingCheckin{
 				HabitID: p.HabitID,
 				UserID:  p.UserID,
 				SentAt:  p.SentAt,
 				DueAt:   p.DueAt,
 			})
-			// remove element i
-			r.pendings = append(r.pendings[:i], r.pendings[i+1:]...)
-			continue
 		}
-		i++
 	}
-	_ = now
 	return res, nil
 }
 
 func (r *InMemoryHabitRepo) DeletePendingCheckin(habitID valueobject.HabitID) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for i := 0; i < len(r.pendings); {
-		if r.pendings[i].HabitID == habitID {
+	for i, p := range r.pendings {
+		if p.HabitID == habitID {
 			r.pendings = append(r.pendings[:i], r.pendings[i+1:]...)
-			continue
+			return nil
 		}
-		i++
 	}
-	return nil
+	return nil // doesn't error if not found
 }
 
-func (r *InMemoryHabitRepo) CreateDemoHabit(userID int64, title string, now time.Time) (*DemoHabit, error) {
-	h, err := entity.NewHabit(userID, title, now)
-	if err != nil {
-		return nil, err
-	}
-	r.Create(h)
-	return &DemoHabit{Habit: h}, nil
-}

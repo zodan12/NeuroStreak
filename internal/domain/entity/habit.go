@@ -115,6 +115,12 @@ func (h *Habit) AppendToHistory(t time.Time) {
 	h.history = append(h.history, t)
 }
 
+// SetHistory заменяет всю историю (используется при восстановлении из БД или в тестах).
+func (h *Habit) SetHistory(history []time.Time) {
+	h.history = make([]time.Time, len(history))
+	copy(h.history, history)
+}
+
 // SetLives устанавливает Lives (для восстановления из БД).
 func (h *Habit) SetLives(lives valueobject.Lives) {
 	h.lives = lives

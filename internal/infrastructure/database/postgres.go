@@ -5,15 +5,15 @@ import (
 	"fmt"
 
 	_ "github.com/lib/pq"
-	pkglog "v2/internal/pkg/log"
 	pkger "v2/internal/pkg/errors"
+	pkglog "v2/internal/pkg/log"
 )
 
 // NewPostgresDB создаёт подключение к PostgreSQL
 func NewPostgresDB(host, port, user, password, dbname string) (*sql.DB, error) {
 	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 		host, port, user, password, dbname)
-	
+
 	db, err := sql.Open("postgres", dsn)
 	if err != nil {
 		pkglog.L.Errorf("failed to open postgres connection: %v", err)
@@ -28,4 +28,3 @@ func NewPostgresDB(host, port, user, password, dbname string) (*sql.DB, error) {
 	pkglog.L.Info("Successfully connected to PostgreSQL")
 	return db, nil
 }
-

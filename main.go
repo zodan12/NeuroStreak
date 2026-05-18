@@ -10,11 +10,11 @@ import (
 	"v2/internal/application/port"
 	"v2/internal/application/usecase/daily"
 	"v2/internal/delivery/telegram"
+	"v2/internal/domain/repository"
+	"v2/internal/infrastructure/config"
 	dbinfra "v2/internal/infrastructure/database"
 	telegraminfra "v2/internal/infrastructure/telegram"
 	timeinfra "v2/internal/infrastructure/time"
-	"v2/internal/infrastructure/config"
-	"v2/internal/domain/repository"
 	pkglog "v2/internal/pkg/log"
 	"v2/internal/repository/memory"
 )
@@ -33,7 +33,7 @@ func main() {
 
 	// Проверяем, нужна ли БД или использовать in-memory
 	useDB := cfg.DBHost != "" && cfg.TelegramToken != ""
-	
+
 	if useDB {
 		db, err := dbinfra.NewPostgresDB(cfg.DBHost, cfg.DBPort, cfg.DBUser, cfg.DBPassword, cfg.DBName)
 		if err != nil {
@@ -77,7 +77,7 @@ func main() {
 
 	// Инициализируем cron scheduler
 	c := cron.New(cron.WithSeconds())
-	
+
 	// Запуск каждую минуту — usecases сами проверяют локальное время пользователя
 	_, _ = c.AddFunc("@every 1m", func() {
 		if err := morning.Execute(); err != nil {
@@ -94,7 +94,7 @@ func main() {
 			pkglog.L.Errorf("pending processor error: %v", err)
 		}
 	})
-	
+
 	c.Start()
 	pkglog.L.Info("Cron scheduler started")
 
@@ -109,7 +109,7 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 	<-sigChan
-	
+
 	pkglog.L.Info("Shutting down...")
 	c.Stop()
 }
@@ -129,6 +129,3 @@ func startTelegramListener(bot *tgbotapi.BotAPI, handler *telegram.CallbackHandl
 		}
 	}
 }
-
-
-
