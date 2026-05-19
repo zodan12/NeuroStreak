@@ -1,6 +1,7 @@
 package config
 
 import (
+	"github.com/joho/godotenv"
 	"os"
 )
 
@@ -14,6 +15,8 @@ type Config struct {
 }
 
 func LoadFromEnv() *Config {
+	_ = godotenv.Load()
+
 	return &Config{
 		TelegramToken: os.Getenv("TELEGRAM_BOT_TOKEN"),
 		DBHost:        getEnvOrDefault("DB_HOST", "localhost"),

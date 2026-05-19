@@ -6,7 +6,7 @@ GOOSE_DIR := migrations
 DB_HOST := localhost
 DB_PORT := 5434
 DB_USER := postgres
-DB_PASSWORD := postgres
+DB_PASSWORD := 35833583
 DB_NAME := habits_bot
 DB_URL := postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable
 

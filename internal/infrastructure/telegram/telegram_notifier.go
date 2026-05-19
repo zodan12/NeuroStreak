@@ -2,6 +2,7 @@ package telegram
 
 import (
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+	"v2/internal/application/port"
 	pkger "v2/internal/pkg/errors"
 	pkglog "v2/internal/pkg/log"
 )
@@ -53,3 +54,29 @@ func (t *TelegramNotifier) SendEveningCheckIn(userTelegramID int64, message stri
 	}
 	return nil
 }
+
+// NotifyWithButtons отправляет сообщение с inline-кнопками
+func (t *TelegramNotifier) NotifyWithButtons(userTelegramID int64, message string, buttons [][]port.Button) error {
+	msg := tgbotapi.NewMessage(userTelegramID, message)
+
+	// Преобразуем buttons в Telegram inline-кнопки
+	if len(buttons) > 0 {
+		rows := make([][]tgbotapi.InlineKeyboardButton, len(buttons))
+		for i, row := range buttons {
+			rows[i] = make([]tgbotapi.InlineKeyboardButton, len(row))
+			for j, btn := range row {
+				rows[i][j] = tgbotapi.NewInlineKeyboardButtonData(btn.Text, btn.Callback)
+			}
+		}
+		keyboard := tgbotapi.NewInlineKeyboardMarkup(rows...)
+		msg.ReplyMarkup = keyboard
+	}
+
+	_, err := t.bot.Send(msg)
+	if err != nil {
+		pkglog.L.Errorf("failed to send message with buttons to %d: %v", userTelegramID, err)
+		return pkger.NewRepository("send message with buttons failed: %v", err)
+	}
+	return nil
+}
+

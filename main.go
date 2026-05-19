@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -24,6 +25,7 @@ func main() {
 
 	// Загружаем конфиг из переменных окружения
 	cfg := config.LoadFromEnv()
+	fmt.Println(string(cfg.TelegramToken))
 
 	// Инициализируем репозитории
 	var userRepo repository.UserRepository
@@ -74,6 +76,7 @@ func main() {
 	morning := daily.NewSendMorningStatsUseCase(userRepo, habitRepo, notifier, tp, "🌟 Держи мотивацию сегодня!")
 	evening := daily.NewSendEveningCheckInUseCase(userRepo, habitRepo, notifier, tp)
 	pendingProcessor := daily.NewProcessPendingCheckinsUseCase(habitRepo, notifier, tp)
+	showHabits := daily.NewShowHabitsUseCase(userRepo, habitRepo, notifier)
 
 	// Инициализируем cron scheduler
 	c := cron.New(cron.WithSeconds())
@@ -100,7 +103,7 @@ func main() {
 
 	// Если включена поддержка Telegram, запускаем обработчик updates
 	if telegramBot != nil {
-		callbackHandler := telegram.NewCallbackHandler(telegramBot, evening)
+		callbackHandler := telegram.NewCallbackHandler(telegramBot, evening, showHabits)
 		go startTelegramListener(telegramBot, callbackHandler)
 		pkglog.L.Info("Telegram listener started")
 	}
@@ -114,7 +117,7 @@ func main() {
 	c.Stop()
 }
 
-// startTelegramListener слушает обновления от Telegram и обрабатывает callback'и
+// startTelegramListener слушает обновления от Telegram и обрабатывает callback'и и команды
 func startTelegramListener(bot *tgbotapi.BotAPI, handler *telegram.CallbackHandler) {
 	u := tgbotapi.NewUpdate(0)
 	u.Timeout = 60
@@ -122,6 +125,18 @@ func startTelegramListener(bot *tgbotapi.BotAPI, handler *telegram.CallbackHandl
 	updates := bot.GetUpdatesChan(u)
 
 	for update := range updates {
+		// Обработка текстовых сообщений и команд
+		if update.Message != nil && update.Message.IsCommand() {
+			command := update.Message.Command()
+			if command == "start" {
+				// Вызываем ShowHabitsUseCase через метод CallbackHandler
+				if err := handler.HandleStartCommand(update.Message.From.ID); err != nil {
+					pkglog.L.Errorf("start command error: %v", err)
+				}
+			}
+		}
+
+		// Обработка callback'ов
 		if update.CallbackQuery != nil {
 			if err := handler.HandleCallback(update.CallbackQuery); err != nil {
 				pkglog.L.Errorf("callback handler error: %v", err)

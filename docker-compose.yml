@@ -4,7 +4,7 @@ services:
     container_name: habits_bot_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: 35833583
       POSTGRES_DB: habits_bot
     ports:
       - "${DB_PORT:-5434}:5432"
