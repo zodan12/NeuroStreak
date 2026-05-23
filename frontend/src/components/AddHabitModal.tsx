@@ -1,0 +1,113 @@
+import { FormEvent, useState } from 'react';
+import { CloseIcon } from './Icons';
+import './AddHabitModal.css';
+
+interface AddHabitModalProps {
+  open: boolean;
+  presets: string[];
+  existingTitles: string[];
+  onClose: () => void;
+  onAdd: (title: string) => Promise<void>;
+}
+
+export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }: AddHabitModalProps) {
+  const [custom, setCustom] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<'presets' | 'custom'>('presets');
+
+  if (!open) return null;
+
+  const norm = (s: string) => s.trim().toLowerCase();
+  const exists = (title: string) => existingTitles.some((t) => norm(t) === norm(title));
+
+  const handleSelect = async (title: string) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await onAdd(title);
+      setCustom('');
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCustomSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const title = custom.trim();
+    if (!title || saving) return;
+    await handleSelect(title);
+  };
+
+  return (
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="add-habit-title">
+      <button type="button" className="modal__backdrop" onClick={onClose} aria-label="Закрыть" />
+      <div className="modal__sheet">
+        <div className="modal__header">
+          <h2 id="add-habit-title" className="modal__title">
+            Новая привычка
+          </h2>
+          <button type="button" className="modal__close" onClick={onClose} aria-label="Закрыть">
+            <CloseIcon />
+          </button>
+        </div>
+
+        <div className="modal__tabs">
+          <button
+            type="button"
+            className={`modal__tab ${tab === 'presets' ? 'modal__tab--active' : ''}`}
+            onClick={() => setTab('presets')}
+          >
+            Популярные
+          </button>
+          <button
+            type="button"
+            className={`modal__tab ${tab === 'custom' ? 'modal__tab--active' : ''}`}
+            onClick={() => setTab('custom')}
+          >
+            Своя
+          </button>
+        </div>
+
+        {tab === 'presets' ? (
+          <ul className="modal__list">
+            {presets.map((title) => {
+              const taken = exists(title);
+              return (
+                <li key={title}>
+                  <button
+                    type="button"
+                    className="modal__preset"
+                    disabled={taken || saving}
+                    onClick={() => handleSelect(title)}
+                  >
+                    <span>{title}</span>
+                    {taken && <span className="modal__preset-badge">Добавлено</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <form className="modal__form" onSubmit={handleCustomSubmit}>
+            <input
+              className="modal__input"
+              placeholder="Название привычки"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              maxLength={120}
+              autoFocus
+            />
+            <button
+              type="submit"
+              className="modal__submit"
+              disabled={!custom.trim() || saving || exists(custom)}
+            >
+              {saving ? 'Сохранение…' : 'Добавить'}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
