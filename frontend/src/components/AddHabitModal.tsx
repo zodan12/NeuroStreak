@@ -55,14 +55,14 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
         <div className="modal__tabs">
           <button
             type="button"
-            className={`modal__tab ${tab === 'presets' ? 'modal__tab--active' : ''}`}
+            className={`modal__tab ${tab === 'presets' ? 'modal__tab--active accent-gradient' : ''}`}
             onClick={() => setTab('presets')}
           >
             Популярные
           </button>
           <button
             type="button"
-            className={`modal__tab ${tab === 'custom' ? 'modal__tab--active' : ''}`}
+            className={`modal__tab ${tab === 'custom' ? 'modal__tab--active accent-gradient' : ''}`}
             onClick={() => setTab('custom')}
           >
             Своя
@@ -100,7 +100,7 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
             />
             <button
               type="submit"
-              className="modal__submit"
+              className="modal__submit accent-gradient"
               disabled={!custom.trim() || saving || exists(custom)}
             >
               {saving ? 'Сохранение…' : 'Добавить'}

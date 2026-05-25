@@ -1,0 +1,69 @@
+/* Статичный жёлто-оранжевый градиент для кнопок и полос прогресса */
+:root {
+  --accent-gradient: linear-gradient(135deg, #ff9500 0%, #ffb800 55%, #ffe08a 100%);
+}
+
+.accent-gradient {
+  background: var(--accent-gradient);
+}
+
+@keyframes add-glow-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 16px rgba(255, 120, 40, 0.4),
+      0 0 32px rgba(255, 180, 80, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(255, 150, 60, 0.55),
+      0 0 40px rgba(255, 200, 120, 0.3);
+  }
+}
+
+/* Лава-лампа только для кнопки «+» */
+@keyframes lava-drift-1 {
+  0%,
+  100% {
+    transform: translate(-35%, -25%) scale(1);
+  }
+  33% {
+    transform: translate(25%, 15%) scale(1.15);
+  }
+  66% {
+    transform: translate(-15%, 35%) scale(0.92);
+  }
+}
+
+@keyframes lava-drift-2 {
+  0%,
+  100% {
+    transform: translate(30%, 25%) scale(0.95);
+  }
+  40% {
+    transform: translate(-30%, -20%) scale(1.2);
+  }
+  70% {
+    transform: translate(10%, -30%) scale(1.05);
+  }
+}
+
+@keyframes lava-drift-3 {
+  0%,
+  100% {
+    transform: translate(5%, 30%) scale(1.1);
+  }
+  50% {
+    transform: translate(-25%, -15%) scale(0.88);
+  }
+}
+
+@keyframes lava-hue-shift {
+  0%,
+  100% {
+    filter: blur(14px) saturate(1.1);
+  }
+  50% {
+    filter: blur(16px) saturate(1.35);
+  }
+}

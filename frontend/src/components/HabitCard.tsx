@@ -32,7 +32,10 @@ export function HabitCard({ habit }: HabitCardProps) {
       </div>
 
       <div className="habit-card__bar" role="progressbar" aria-valuenow={fillPercent} aria-valuemin={0} aria-valuemax={100}>
-        <div className="habit-card__bar-fill" style={{ width: `${fillPercent}%` }} />
+        <div
+          className="habit-card__bar-fill accent-gradient"
+          style={{ width: `${fillPercent}%` }}
+        />
       </div>
     </article>
   );

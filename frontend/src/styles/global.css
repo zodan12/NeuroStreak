@@ -7,6 +7,7 @@
   --text-dim: #6b7280;
   --accent: #ff9500;
   --accent-end: #ffb800;
+  --pearl-light: #fff4c8;
   --danger: #ef4444;
   --nav-bg: rgba(20, 20, 20, 0.92);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -85,7 +86,7 @@ input {
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, var(--accent), var(--accent-end));
+  background: var(--accent-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

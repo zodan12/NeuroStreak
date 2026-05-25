@@ -7,39 +7,10 @@
   z-index: 2;
 }
 
-.header__brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .header__title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.header__bell {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-}
-
-.header__bell-dot {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--card);
 }
 
 .header__avatar {
@@ -48,7 +19,7 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--accent), var(--accent-end));
+  background: var(--accent-gradient);
   display: flex;
   align-items: center;
   justify-content: center;

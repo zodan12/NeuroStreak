@@ -24,18 +24,75 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(145deg, var(--accent), var(--accent-end));
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 28px rgba(255, 149, 0, 0.45);
   margin-right: auto;
   margin-left: auto;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(16px + var(--safe-bottom));
+  isolation: isolate;
+  overflow: hidden;
+  background: #2a1200;
+  animation: add-glow-pulse 3s ease-in-out infinite;
+}
+
+.bottom-nav__add > svg {
+  position: relative;
+  z-index: 2;
+}
+
+.bottom-nav__add-lava {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  animation: lava-hue-shift 6s ease-in-out infinite;
+}
+
+.lava-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.lava-blob--1 {
+  width: 70%;
+  height: 70%;
+  left: 5%;
+  top: 10%;
+  background: radial-gradient(circle at 30% 30%, #fff9c4 0%, #ffb800 35%, #ff6b00 65%, transparent 72%);
+  animation: lava-drift-1 9s ease-in-out infinite;
+}
+
+.lava-blob--2 {
+  width: 65%;
+  height: 65%;
+  right: 0;
+  bottom: 5%;
+  background: radial-gradient(circle at 60% 50%, #ffe566 0%, #ff9500 40%, #ff3d20 70%, transparent 75%);
+  animation: lava-drift-2 11s ease-in-out infinite;
+}
+
+.lava-blob--3 {
+  width: 55%;
+  height: 55%;
+  left: 25%;
+  bottom: 15%;
+  background: radial-gradient(circle at 50% 50%, #fff4b8 0%, #ff7a00 45%, #e85a00 65%, transparent 72%);
+  animation: lava-drift-3 8s ease-in-out infinite;
+}
+
+.bottom-nav__add::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 240, 180, 0.25) 0%, transparent 55%);
+  pointer-events: none;
 }
 
 .bottom-nav__secondary {

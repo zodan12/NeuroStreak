@@ -1,4 +1,3 @@
-import { BellIcon } from './Icons';
 import './Header.css';
 
 interface HeaderProps {
@@ -10,13 +9,7 @@ interface HeaderProps {
 export function Header({ displayName, initials, photoUrl }: HeaderProps) {
   return (
     <header className="header">
-      <div className="header__brand">
-        <h1 className="header__title">Daygrid</h1>
-        <button type="button" className="header__bell" aria-label="Уведомления">
-          <BellIcon />
-          <span className="header__bell-dot" />
-        </button>
-      </div>
+      <h1 className="header__title">NeuroStreak</h1>
 
       <button type="button" className="header__avatar" aria-label={displayName}>
         {photoUrl ? (

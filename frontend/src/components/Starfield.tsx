@@ -55,13 +55,15 @@ export function Starfield() {
 
     const spawnComet = () => {
       if (comets.length >= 2) return;
+      // Угол 120–160° от направления «вниз» (вверх с лёгким смещением вправо)
+      const deg = 120 + Math.random() * 40;
       comets.push({
-        x: Math.random() * w * 0.6,
-        y: Math.random() * h * 0.35,
-        len: 60 + Math.random() * 80,
-        speed: 4 + Math.random() * 3,
-        angle: Math.PI / 4 + Math.random() * 0.2,
-        opacity: 0.5 + Math.random() * 0.3,
+        x: Math.random() * w,
+        y: h + 30 + Math.random() * 60,
+        len: 55 + Math.random() * 75,
+        speed: 3.5 + Math.random() * 2.5,
+        angle: (deg * Math.PI) / 180,
+        opacity: 0.45 + Math.random() * 0.35,
       });
     };
 
@@ -78,11 +80,11 @@ export function Starfield() {
       }
 
       comets = comets.filter((c) => {
-        c.x += Math.cos(c.angle) * c.speed;
-        c.y += Math.sin(c.angle) * c.speed;
+        c.x += Math.sin(c.angle) * c.speed;
+        c.y += Math.cos(c.angle) * c.speed;
 
-        const tailX = c.x - Math.cos(c.angle) * c.len;
-        const tailY = c.y - Math.sin(c.angle) * c.len;
+        const tailX = c.x - Math.sin(c.angle) * c.len;
+        const tailY = c.y - Math.cos(c.angle) * c.len;
         const grad = ctx.createLinearGradient(tailX, tailY, c.x, c.y);
         grad.addColorStop(0, 'rgba(255,255,255,0)');
         grad.addColorStop(1, `rgba(255,220,180,${c.opacity})`);
@@ -93,7 +95,7 @@ export function Starfield() {
         ctx.lineTo(c.x, c.y);
         ctx.stroke();
 
-        return c.x < w + 100 && c.y < h + 100;
+        return c.y > -c.len - 80 && c.x > -80 && c.x < w + 80;
       });
 
       frame++;
