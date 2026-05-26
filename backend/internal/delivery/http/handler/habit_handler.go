@@ -39,6 +39,21 @@ func (h *HabitHandler) Presets(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, miniapp.PopularHabits)
 }
 
+func (h *HabitHandler) Get(w http.ResponseWriter, r *http.Request) {
+	tg := middleware.UserFromContext(r.Context())
+	if tg == nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+
+	habit, err := h.habits.Get(tg.ID, r.PathValue("id"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, habit)
+}
+
 func (h *HabitHandler) Create(w http.ResponseWriter, r *http.Request) {
 	tg := middleware.UserFromContext(r.Context())
 	if tg == nil {
@@ -74,7 +89,7 @@ func (h *HabitHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	habit, err := h.habits.Update(tg.ID, id, req.Title)
+	habit, err := h.habits.Update(tg.ID, id, req)
 	if err != nil {
 		writeError(w, err)
 		return
@@ -90,7 +105,7 @@ func (h *HabitHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := r.PathValue("id")
-	if err := h.habits.Archive(tg.ID, id); err != nil {
+	if err := h.habits.Delete(tg.ID, id); err != nil {
 		writeError(w, err)
 		return
 	}

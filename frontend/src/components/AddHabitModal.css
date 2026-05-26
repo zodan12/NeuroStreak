@@ -138,3 +138,9 @@
 .modal__submit:disabled {
   opacity: 0.45;
 }
+
+.modal__error {
+  color: #ffb800;
+  font-size: 13px;
+  margin-top: -4px;
+}

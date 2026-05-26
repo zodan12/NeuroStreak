@@ -18,9 +18,10 @@ func habitToResponse(h *entity.Habit, now time.Time) dto.HabitResponse {
 	}
 	progress := valueobject.NewProgress(days, habitTotalDays)
 	return dto.HabitResponse{
-		ID:         string(h.ID()),
-		Title:      h.Title(),
-		Lives:      h.Lives().Count,
+		ID:          string(h.ID()),
+		Title:       h.Title(),
+		Description: h.Description(),
+		Lives:       h.Lives().Count,
 		DaysPassed: days,
 		TotalDays:  habitTotalDays,
 		Percent:    progress.Percent(),

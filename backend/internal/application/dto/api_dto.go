@@ -13,13 +13,14 @@ type UserResponse struct {
 
 // HabitResponse — привычка с прогрессом для Mini App API.
 type HabitResponse struct {
-	ID         string `json:"id"`
-	Title      string `json:"title"`
-	Lives      int    `json:"lives"`
-	DaysPassed int    `json:"days_passed"`
-	TotalDays  int    `json:"total_days"`
-	Percent    int    `json:"percent"`
-	Archived   bool   `json:"archived"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Lives       int    `json:"lives"`
+	DaysPassed  int    `json:"days_passed"`
+	TotalDays   int    `json:"total_days"`
+	Percent     int    `json:"percent"`
+	Archived    bool   `json:"archived"`
 }
 
 // CreateHabitRequest — тело запроса на создание привычки.
@@ -29,7 +30,8 @@ type CreateHabitRequest struct {
 
 // UpdateHabitRequest — тело запроса на обновление привычки.
 type UpdateHabitRequest struct {
-	Title string `json:"title"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
 }
 
 // SyncUserRequest — опциональные поля при синхронизации пользователя.

@@ -12,3 +12,15 @@ export function showDuplicateHabitToast() {
     { duration: 3200, position: 'top-center' },
   );
 }
+
+export function showErrorToast(message: string) {
+  toast.error(message, {
+    duration: 4000,
+    position: 'top-center',
+    style: {
+      background: '#1a1a1a',
+      color: '#fff',
+      border: '1px solid #333',
+    },
+  });
+}

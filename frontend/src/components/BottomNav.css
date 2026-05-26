@@ -14,75 +14,129 @@
   justify-content: flex-end;
   gap: 14px;
   pointer-events: auto;
+  position: relative;
+  min-height: 64px;
 }
 
 .bottom-nav__spacer {
   flex: 1;
 }
 
-.bottom-nav__add {
+.bottom-nav__add-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + var(--safe-bottom));
+  z-index: 21;
   width: 64px;
   height: 64px;
+  border-radius: 50%;
+  animation: lava-edge-glow 5.5s ease-in-out infinite;
+}
+
+.bottom-nav__add {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: auto;
-  margin-left: auto;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(16px + var(--safe-bottom));
+  position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #2a1200;
-  animation: add-glow-pulse 3s ease-in-out infinite;
+  background: #2a1000;
+  border: none;
+  flex-shrink: 0;
 }
 
 .bottom-nav__add > svg {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
 }
 
 .bottom-nav__add-lava {
   position: absolute;
-  inset: -20%;
-  z-index: 0;
-  animation: lava-hue-shift 6s ease-in-out infinite;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+  animation: lava-hue-shift 14s ease-in-out infinite;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 120, 20, 0.35) 0%, transparent 55%);
+}
+
+.bottom-nav__add-lava::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160%;
+  height: 160%;
+  margin-left: -80%;
+  margin-top: -80%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #ff9500 0%,
+    #ffb800 14%,
+    #ff7a00 28%,
+    #ff9500 42%,
+    #ff6b00 56%,
+    #ffb800 72%,
+    #ff9500 88%,
+    #ff7a00 100%
+  );
+  animation: lava-spin 18s linear infinite;
+  opacity: 0.78;
 }
 
 .lava-blob {
   position: absolute;
   border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(7px);
   will-change: transform;
 }
 
 .lava-blob--1 {
-  width: 70%;
-  height: 70%;
-  left: 5%;
-  top: 10%;
-  background: radial-gradient(circle at 30% 30%, #fff9c4 0%, #ffb800 35%, #ff6b00 65%, transparent 72%);
+  width: 64%;
+  height: 64%;
+  left: 2%;
+  top: 6%;
+  background: radial-gradient(circle, #ffb800 0%, #ff9500 35%, #ff6b00 65%, transparent 78%);
   animation: lava-drift-1 9s ease-in-out infinite;
 }
 
 .lava-blob--2 {
-  width: 65%;
-  height: 65%;
+  width: 60%;
+  height: 60%;
   right: 0;
-  bottom: 5%;
-  background: radial-gradient(circle at 60% 50%, #ffe566 0%, #ff9500 40%, #ff3d20 70%, transparent 75%);
+  bottom: 4%;
+  background: radial-gradient(circle, #ff9500 0%, #ff7a00 40%, #e85a00 70%, transparent 80%);
   animation: lava-drift-2 11s ease-in-out infinite;
 }
 
 .lava-blob--3 {
-  width: 55%;
-  height: 55%;
-  left: 25%;
-  bottom: 15%;
-  background: radial-gradient(circle at 50% 50%, #fff4b8 0%, #ff7a00 45%, #e85a00 65%, transparent 72%);
-  animation: lava-drift-3 8s ease-in-out infinite;
+  width: 54%;
+  height: 54%;
+  left: 22%;
+  bottom: 10%;
+  background: radial-gradient(circle, #ffe08a 0%, #ff9500 45%, #ff6b00 70%, transparent 76%);
+  animation: lava-drift-3 7.5s ease-in-out infinite;
+}
+
+.lava-blob--4 {
+  width: 48%;
+  height: 48%;
+  left: 38%;
+  top: 28%;
+  background: radial-gradient(circle, #ff7a00 0%, #ff9500 55%, transparent 72%);
+  animation: lava-drift-2 13s ease-in-out infinite reverse;
+  opacity: 0.9;
 }
 
 .bottom-nav__add::after {
@@ -90,9 +144,9 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  z-index: 1;
-  background: radial-gradient(circle at 40% 35%, rgba(255, 240, 180, 0.25) 0%, transparent 55%);
+  z-index: 2;
   pointer-events: none;
+  animation: lava-glow-inner 5s ease-in-out infinite;
 }
 
 .bottom-nav__secondary {
@@ -106,8 +160,12 @@
   justify-content: center;
   color: var(--text-muted);
   backdrop-filter: blur(12px);
+  position: relative;
+  z-index: 22;
+  flex-shrink: 0;
 }
 
 .bottom-nav__secondary:disabled {
   opacity: 0.55;
+  cursor: not-allowed;
 }

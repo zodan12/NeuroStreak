@@ -16,6 +16,9 @@ export function useTelegram() {
     webApp.expand();
     webApp.setHeaderColor('#000000');
     webApp.setBackgroundColor('#000000');
+    if (webApp.disableVerticalSwipes) {
+      webApp.disableVerticalSwipes();
+    }
   }, [webApp]);
 
   const displayName = useMemo(() => {

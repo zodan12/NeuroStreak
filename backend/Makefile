@@ -1,4 +1,4 @@
-.PHONY: help docker-up docker-down docker-logs db-migrate db-rollback db-status docker-clean docker-remove-image docker-reset
+.PHONY: help docker-up docker-down docker-logs db-migrate db-rollback db-status db-seed docker-clean docker-remove-image docker-reset
 
 # Переменные
 DOCKER_COMPOSE ?= docker-compose
@@ -37,6 +37,7 @@ help:
 	@echo "  make db-migrate             - Run all pending migrations"
 	@echo "  make db-rollback            - Rollback last migration"
 	@echo "  make db-status              - Show migration status"
+	@echo "  make db-seed                - Clear DB and insert dev test data"
 	@echo ""
 	@echo "Quick Start:"
 	@echo "  make start                  - Start DB + run migrations"
@@ -96,6 +97,12 @@ db-status:
 		-dir $(GOOSE_DIR) \
 		postgres "$(DB_URL)" \
 		status
+
+db-seed:
+	@echo "🌱 Seeding dev test data (telegram_id=1)..."
+	@docker cp scripts/seed_dev.sql habits_bot_db:/tmp/seed_dev.sql
+	@docker exec habits_bot_db psql -U $(DB_USER) -d $(DB_NAME) -v ON_ERROR_STOP=1 -f /tmp/seed_dev.sql
+	@echo "✅ Seed complete!"
 
 # Convenience Commands
 start: docker-up db-migrate

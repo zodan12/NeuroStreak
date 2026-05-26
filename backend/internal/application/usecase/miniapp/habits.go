@@ -51,6 +51,21 @@ func (s *HabitsService) List(telegramID int64) ([]dto.HabitResponse, error) {
 	return out, nil
 }
 
+func (s *HabitsService) Get(telegramID int64, habitID string) (dto.HabitResponse, error) {
+	user, err := s.resolveUser(telegramID)
+	if err != nil {
+		return dto.HabitResponse{}, err
+	}
+	habit, err := s.habits.GetByID(valueobject.HabitID(habitID))
+	if err != nil {
+		return dto.HabitResponse{}, err
+	}
+	if habit.UserID() != user.ID() || habit.IsArchived() {
+		return dto.HabitResponse{}, pkger.NewNotFound("habit not found")
+	}
+	return habitToResponse(habit, time.Now().UTC()), nil
+}
+
 func (s *HabitsService) Create(telegramID int64, title string) (dto.HabitResponse, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
@@ -81,12 +96,7 @@ func (s *HabitsService) Create(telegramID int64, title string) (dto.HabitRespons
 	return habitToResponse(habit, now), nil
 }
 
-func (s *HabitsService) Update(telegramID int64, habitID string, title string) (dto.HabitResponse, error) {
-	title = strings.TrimSpace(title)
-	if title == "" {
-		return dto.HabitResponse{}, pkger.NewValidation("title is required")
-	}
-
+func (s *HabitsService) Update(telegramID int64, habitID string, req dto.UpdateHabitRequest) (dto.HabitResponse, error) {
 	user, err := s.resolveUser(telegramID)
 	if err != nil {
 		return dto.HabitResponse{}, err
@@ -96,30 +106,34 @@ func (s *HabitsService) Update(telegramID int64, habitID string, title string) (
 	if err != nil {
 		return dto.HabitResponse{}, err
 	}
-	if habit.UserID() != user.ID() {
+	if habit.UserID() != user.ID() || habit.IsArchived() {
 		return dto.HabitResponse{}, pkger.NewNotFound("habit not found")
 	}
 
-	normNew := strings.ToLower(title)
-	normOld := strings.ToLower(strings.TrimSpace(habit.Title()))
-	if normNew != normOld {
-		exists, err := s.habits.ExistsByUserAndTitle(user.ID(), title)
-		if err != nil {
-			return dto.HabitResponse{}, err
+	if t := strings.TrimSpace(req.Title); t != "" {
+		normNew := strings.ToLower(t)
+		normOld := strings.ToLower(strings.TrimSpace(habit.Title()))
+		if normNew != normOld {
+			exists, err := s.habits.ExistsByUserAndTitle(user.ID(), t)
+			if err != nil {
+				return dto.HabitResponse{}, err
+			}
+			if exists {
+				return dto.HabitResponse{}, pkger.NewConflict(HabitExistsCode, "Такая привычка уже есть")
+			}
 		}
-		if exists {
-			return dto.HabitResponse{}, pkger.NewConflict(HabitExistsCode, "Такая привычка уже есть")
-		}
+		habit.SetTitle(t)
 	}
 
-	habit.SetTitle(title)
+	habit.SetDescription(strings.TrimSpace(req.Description))
+
 	if err := s.habits.Update(habit); err != nil {
 		return dto.HabitResponse{}, err
 	}
 	return habitToResponse(habit, time.Now().UTC()), nil
 }
 
-func (s *HabitsService) Archive(telegramID int64, habitID string) error {
+func (s *HabitsService) Delete(telegramID int64, habitID string) error {
 	user, err := s.resolveUser(telegramID)
 	if err != nil {
 		return err
@@ -133,5 +147,5 @@ func (s *HabitsService) Archive(telegramID int64, habitID string) error {
 		return pkger.NewNotFound("habit not found")
 	}
 
-	return s.habits.Archive(valueobject.HabitID(habitID))
+	return s.habits.Delete(valueobject.HabitID(habitID), user.ID())
 }

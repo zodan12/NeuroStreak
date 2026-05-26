@@ -22,6 +22,7 @@ type HabitRepository interface {
 	ExistsByUserAndTitle(userID int64, title string) (bool, error)
 	Update(h *entity.Habit) error
 	Archive(id valueobject.HabitID) error
+	Delete(id valueobject.HabitID, userID int64) error
 	// History: хранение отметок выполнения
 	AppendHistory(id valueobject.HabitID, t time.Time) error
 	// Pending checkins: when a checkin was sent and awaiting response

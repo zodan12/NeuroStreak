@@ -6,6 +6,13 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.habit-card:active {
+  background: #1a1a1a;
+  border-color: rgba(255, 149, 0, 0.35);
 }
 
 .habit-card__top {
@@ -59,17 +66,4 @@
 .habit-card__fraction {
   font-size: 12px;
   color: var(--text-dim);
-}
-
-.habit-card__bar {
-  height: 10px;
-  border-radius: 999px;
-  background: #2a2a2a;
-  overflow: hidden;
-}
-
-.habit-card__bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.4s ease;
 }

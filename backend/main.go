@@ -28,6 +28,7 @@ func main() {
 	// Инициализируем репозитории
 	var userRepo repository.UserRepository
 	var habitRepo repository.HabitRepository
+	var productivityRepo repository.ProductivityRepository
 	var notifier port.Notifier
 	var telegramBot *tgbotapi.BotAPI
 
@@ -40,15 +41,23 @@ func main() {
 			pkglog.L.Infof("failed to connect to DB, using in-memory: %v", err)
 			userRepo = memory.NewInMemoryUserRepo()
 			habitRepo = memory.NewInMemoryHabitRepo()
+			productivityRepo = memory.NewInMemoryProductivityRepo()
 		} else {
+			if err := dbinfra.RunMigrations(db); err != nil {
+				pkglog.L.Errorf("database migrations failed: %v", err)
+				return
+			}
+			pkglog.L.Info("Database migrations applied")
 			userRepo = dbinfra.NewPostgresUserRepository(db)
 			habitRepo = dbinfra.NewPostgresHabitRepository(db)
+			productivityRepo = dbinfra.NewPostgresProductivityRepository(db)
 			defer db.Close()
 		}
 	} else {
 		pkglog.L.Info("Using in-memory repositories")
 		userRepo = memory.NewInMemoryUserRepo()
 		habitRepo = memory.NewInMemoryHabitRepo()
+		productivityRepo = memory.NewInMemoryProductivityRepo()
 	}
 
 	// Инициализируем notifier
@@ -99,7 +108,7 @@ func main() {
 	c.Start()
 	pkglog.L.Info("Cron scheduler started")
 
-	httpServer := httpdelivery.NewServer(cfg, userRepo, habitRepo)
+	httpServer := httpdelivery.NewServer(cfg, userRepo, habitRepo, productivityRepo, tp)
 	httpServer.Start()
 
 	// Если включена поддержка Telegram, запускаем обработчик updates

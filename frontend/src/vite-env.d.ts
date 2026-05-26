@@ -32,6 +32,7 @@ interface TelegramWebApp {
   close: () => void;
   setHeaderColor: (color: string) => void;
   setBackgroundColor: (color: string) => void;
+  disableVerticalSwipes?: () => void;
   themeParams: Record<string, string>;
   colorScheme: 'light' | 'dark';
   HapticFeedback?: {

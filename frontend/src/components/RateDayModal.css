@@ -1,0 +1,98 @@
+.rate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+}
+
+.rate-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.rate-modal__sheet {
+  position: relative;
+  width: 100%;
+  background: #111;
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--card-border);
+  padding: 20px 20px calc(24px + var(--safe-bottom));
+  animation: slideUp 0.25s ease;
+}
+
+.rate-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rate-modal__header h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rate-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.rate-modal__hint {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.rate-modal__value {
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rate-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rate-modal__btn {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.rate-modal__btn--active {
+  color: #1a1000;
+  border-color: transparent;
+}
+
+.rate-modal__save {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #1a1000;
+}
+
+.rate-modal__save:disabled {
+  opacity: 0.45;
+}

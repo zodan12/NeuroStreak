@@ -1,0 +1,120 @@
+.habit-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  display: flex;
+  align-items: flex-end;
+}
+
+.habit-detail__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.habit-detail__sheet {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  background: #0d0d0d;
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--card-border);
+  padding: 20px 20px calc(24px + var(--safe-bottom));
+  overflow-y: auto;
+  animation: slideUp 0.28s ease;
+}
+
+.habit-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.habit-detail__header h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.habit-detail__close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.habit-detail__loading {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 32px;
+}
+
+.habit-detail__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.habit-detail__label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.habit-detail__input,
+.habit-detail__textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  outline: none;
+  color: var(--text);
+  font-weight: 400;
+  resize: vertical;
+}
+
+.habit-detail__input:focus,
+.habit-detail__textarea:focus {
+  border-color: var(--accent);
+}
+
+.habit-detail__progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.habit-detail__save {
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  color: #1a1000;
+}
+
+.habit-detail__save:disabled {
+  opacity: 0.5;
+}
+
+.habit-detail__delete {
+  padding: 12px;
+  border-radius: 12px;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  font-weight: 600;
+}
+
+.habit-detail__delete:disabled {
+  opacity: 0.5;
+}

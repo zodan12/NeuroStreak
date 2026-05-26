@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"v2/internal/application/port"
 	"v2/internal/application/usecase/miniapp"
 	"v2/internal/delivery/http/handler"
 	"v2/internal/delivery/http/middleware"
@@ -18,12 +19,20 @@ type Server struct {
 	server *http.Server
 }
 
-func NewServer(cfg *config.Config, users repository.UserRepository, habits repository.HabitRepository) *Server {
+func NewServer(
+	cfg *config.Config,
+	users repository.UserRepository,
+	habits repository.HabitRepository,
+	productivity repository.ProductivityRepository,
+	tp port.TimeProvider,
+) *Server {
 	userSvc := miniapp.NewUserService(users)
 	habitSvc := miniapp.NewHabitsService(users, habits)
+	prodSvc := miniapp.NewProductivityService(users, productivity, tp)
 
 	userH := handler.NewUserHandler(userSvc)
 	habitH := handler.NewHabitHandler(habitSvc)
+	prodH := handler.NewProductivityHandler(prodSvc)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
@@ -36,9 +45,13 @@ func NewServer(cfg *config.Config, users repository.UserRepository, habits repos
 	api.HandleFunc("GET /api/v1/users/me", userH.Me)
 	api.HandleFunc("GET /api/v1/habits", habitH.List)
 	api.HandleFunc("GET /api/v1/habits/presets", habitH.Presets)
+	api.HandleFunc("GET /api/v1/habits/{id}", habitH.Get)
 	api.HandleFunc("POST /api/v1/habits", habitH.Create)
 	api.HandleFunc("PUT /api/v1/habits/{id}", habitH.Update)
 	api.HandleFunc("DELETE /api/v1/habits/{id}", habitH.Delete)
+	api.HandleFunc("GET /api/v1/productivity/months", prodH.Months)
+	api.HandleFunc("GET /api/v1/productivity/stats", prodH.Stats)
+	api.HandleFunc("POST /api/v1/productivity/today", prodH.SaveToday)
 
 	protected := middleware.TelegramAuth(cfg)(api)
 	mux.Handle("/api/", protected)

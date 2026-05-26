@@ -1,5 +1,16 @@
-import type { CreateHabitRequest, Habit, SyncUserRequest, UserProfile } from '@/types';
-import { HABIT_CONFLICT_CODE } from '@/types';
+import type {
+  CreateHabitRequest,
+  Habit,
+  ProductivityMonthsResponse,
+  ProductivityPeriod,
+  ProductivityStats,
+  SaveProductivityRequest,
+  SaveProductivityResponse,
+  SyncUserRequest,
+  UpdateHabitRequest,
+  UserProfile,
+} from '@/types';
+import { ALREADY_RATED_CODE, HABIT_CONFLICT_CODE } from '@/types';
 
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
@@ -16,6 +27,10 @@ export class ApiError extends Error {
 
   get isHabitDuplicate(): boolean {
     return this.code === HABIT_CONFLICT_CODE;
+  }
+
+  get isAlreadyRated(): boolean {
+    return this.code === ALREADY_RATED_CODE;
   }
 }
 
@@ -56,6 +71,14 @@ export const api = {
 
   listHabits: () => request<Habit[]>('/api/v1/habits'),
 
+  getHabit: (id: string) => request<Habit>(`/api/v1/habits/${id}`),
+
+  updateHabit: (id: string, data: UpdateHabitRequest) =>
+    request<Habit>(`/api/v1/habits/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
   getPresets: () => request<string[]>('/api/v1/habits/presets'),
 
   createHabit: (data: CreateHabitRequest) =>
@@ -66,4 +89,20 @@ export const api = {
 
   deleteHabit: (id: string) =>
     request<void>(`/api/v1/habits/${id}`, { method: 'DELETE' }),
+
+  getProductivityMonths: () =>
+    request<ProductivityMonthsResponse>('/api/v1/productivity/months'),
+
+  getProductivityStats: (period: ProductivityPeriod, year?: number, month?: number) => {
+    const params = new URLSearchParams({ period });
+    if (year) params.set('year', String(year));
+    if (month) params.set('month', String(month));
+    return request<ProductivityStats>(`/api/v1/productivity/stats?${params}`);
+  },
+
+  saveTodayProductivity: (data: SaveProductivityRequest) =>
+    request<SaveProductivityResponse>('/api/v1/productivity/today', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
 };

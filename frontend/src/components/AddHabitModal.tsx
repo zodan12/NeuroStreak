@@ -1,4 +1,6 @@
 import { FormEvent, useState } from 'react';
+import { ApiError } from '@/api/client';
+import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
 import { CloseIcon } from './Icons';
 import './AddHabitModal.css';
 
@@ -22,11 +24,27 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
 
   const handleSelect = async (title: string) => {
     if (saving) return;
+    const trimmed = title.trim();
+    if (!trimmed) return;
+
+    if (exists(trimmed)) {
+      showDuplicateHabitToast();
+      return;
+    }
+
     setSaving(true);
     try {
-      await onAdd(title);
+      await onAdd(trimmed);
       setCustom('');
       onClose();
+    } catch (err) {
+      if (err instanceof ApiError && err.isHabitDuplicate) {
+        showDuplicateHabitToast();
+      } else if (err instanceof ApiError) {
+        showErrorToast(err.message);
+      } else {
+        showErrorToast('Не удалось добавить привычку. Проверьте, что backend запущен.');
+      }
     } finally {
       setSaving(false);
     }
@@ -34,10 +52,10 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
 
   const handleCustomSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const title = custom.trim();
-    if (!title || saving) return;
-    await handleSelect(title);
+    await handleSelect(custom);
   };
+
+  const customTaken = custom.trim() !== '' && exists(custom);
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="add-habit-title">
@@ -79,7 +97,7 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
                     type="button"
                     className="modal__preset"
                     disabled={taken || saving}
-                    onClick={() => handleSelect(title)}
+                    onClick={() => void handleSelect(title)}
                   >
                     <span>{title}</span>
                     {taken && <span className="modal__preset-badge">Добавлено</span>}
@@ -89,7 +107,7 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
             })}
           </ul>
         ) : (
-          <form className="modal__form" onSubmit={handleCustomSubmit}>
+          <form className="modal__form" onSubmit={(e) => void handleCustomSubmit(e)}>
             <input
               className="modal__input"
               placeholder="Название привычки"
@@ -97,11 +115,15 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
               onChange={(e) => setCustom(e.target.value)}
               maxLength={120}
               autoFocus
+              disabled={saving}
             />
+            {customTaken && (
+              <p className="modal__error">Такая привычка уже есть</p>
+            )}
             <button
               type="submit"
               className="modal__submit accent-gradient"
-              disabled={!custom.trim() || saving || exists(custom)}
+              disabled={!custom.trim() || saving || customTaken}
             >
               {saving ? 'Сохранение…' : 'Добавить'}
             </button>

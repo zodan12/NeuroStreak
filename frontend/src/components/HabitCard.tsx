@@ -1,16 +1,29 @@
 import type { Habit } from '@/types';
 import { HeartIcon } from './Icons';
+import NeonWavyProgressBar from './NeonWavyProgressBar';
 import './HabitCard.css';
 
 interface HabitCardProps {
   habit: Habit;
+  onOpen: (id: string) => void;
 }
 
-export function HabitCard({ habit }: HabitCardProps) {
+export function HabitCard({ habit, onOpen }: HabitCardProps) {
   const fillPercent = habit.lives > 0 ? habit.percent : 0;
 
   return (
-    <article className="habit-card">
+    <article
+      className="habit-card"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(habit.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(habit.id);
+        }
+      }}
+    >
       <div className="habit-card__top">
         <h2 className="habit-card__title">{habit.title}</h2>
         <div className="habit-card__meta">
@@ -31,12 +44,12 @@ export function HabitCard({ habit }: HabitCardProps) {
         </div>
       </div>
 
-      <div className="habit-card__bar" role="progressbar" aria-valuenow={fillPercent} aria-valuemin={0} aria-valuemax={100}>
-        <div
-          className="habit-card__bar-fill accent-gradient"
-          style={{ width: `${fillPercent}%` }}
-        />
-      </div>
+      <NeonWavyProgressBar
+        progress={fillPercent}
+        height="56px"
+        showPercentage={false}
+        showTicks
+      />
     </article>
   );
 }

@@ -1,0 +1,213 @@
+package miniapp
+
+import (
+	"fmt"
+	"time"
+
+	"v2/internal/application/dto"
+	"v2/internal/application/port"
+	"v2/internal/domain/entity"
+	"v2/internal/domain/repository"
+	"v2/internal/domain/valueobject"
+	pkger "v2/internal/pkg/errors"
+)
+
+const (
+	productivityRetentionMonths = 3
+	AlreadyRatedCode            = "already_rated_today"
+)
+
+var monthNamesRu = []string{
+	"", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+	"Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+}
+
+// ProductivityService — оценки продуктивности и статистика.
+type ProductivityService struct {
+	users        repository.UserRepository
+	productivity repository.ProductivityRepository
+	timeProvider port.TimeProvider
+}
+
+func NewProductivityService(
+	users repository.UserRepository,
+	productivity repository.ProductivityRepository,
+	tp port.TimeProvider,
+) *ProductivityService {
+	return &ProductivityService{users: users, productivity: productivity, timeProvider: tp}
+}
+
+func (s *ProductivityService) ListMonths(telegramID int64) (dto.ProductivityMonthsResponse, error) {
+	user, err := s.resolveUser(telegramID)
+	if err != nil {
+		return dto.ProductivityMonthsResponse{}, err
+	}
+	now := s.timeProvider.NowUTC().In(loadLocation(user.Timezone()))
+	months := make([]dto.MonthOption, 0, 3)
+	for i := 0; i < 3; i++ {
+		t := now.AddDate(0, -i, 0)
+		y, m, _ := t.Date()
+		months = append(months, dto.MonthOption{
+			Year:  y,
+			Month: int(m),
+			Label: fmt.Sprintf("%s %d", monthNamesRu[int(m)], y),
+		})
+	}
+	return dto.ProductivityMonthsResponse{Months: months}, nil
+}
+
+func (s *ProductivityService) GetStats(telegramID int64, period dto.ProductivityPeriod, year, month int) (dto.ProductivityStatsResponse, error) {
+	user, err := s.resolveUser(telegramID)
+	if err != nil {
+		return dto.ProductivityStatsResponse{}, err
+	}
+	loc := loadLocation(user.Timezone())
+	now := s.timeProvider.NowUTC().In(loc)
+	today := dateOnlyLocal(now)
+
+	from, to, respYear, respMonth, err := s.resolveRange(period, year, month, today, loc)
+	if err != nil {
+		return dto.ProductivityStatsResponse{}, err
+	}
+
+	if err := s.productivity.DeleteOlderThanForUser(user.ID(), today.AddDate(0, -productivityRetentionMonths, 0)); err != nil {
+		return dto.ProductivityStatsResponse{}, err
+	}
+
+	records, err := s.productivity.ListByUserAndDateRange(user.ID(), from, to)
+	if err != nil {
+		return dto.ProductivityStatsResponse{}, err
+	}
+	byDate := make(map[string]int, len(records))
+	for _, r := range records {
+		byDate[r.RatingDate().Format("2006-01-02")] = r.Score().Int()
+	}
+
+	points := make([]dto.ProductivityPoint, 0)
+	for d := from; !d.After(to); d = d.AddDate(0, 0, 1) {
+		ds := d.Format("2006-01-02")
+		var score *int
+		if v, ok := byDate[ds]; ok {
+			score = &v
+		}
+		points = append(points, dto.ProductivityPoint{
+			Date:    ds,
+			Score:   score,
+			IsToday: ds == today.Format("2006-01-02"),
+		})
+	}
+
+	var todayScore *int
+	if v, ok := byDate[today.Format("2006-01-02")]; ok {
+		todayScore = &v
+	}
+
+	return dto.ProductivityStatsResponse{
+		Period:     period,
+		Year:       respYear,
+		Month:      respMonth,
+		From:       from.Format("2006-01-02"),
+		To:         to.Format("2006-01-02"),
+		Today:      today.Format("2006-01-02"),
+		TodayScore: todayScore,
+		Points:     points,
+	}, nil
+}
+
+func (s *ProductivityService) SaveToday(telegramID int64, score int) (dto.SaveProductivityResponse, error) {
+	user, err := s.resolveUser(telegramID)
+	if err != nil {
+		return dto.SaveProductivityResponse{}, err
+	}
+	sc, err := valueobject.NewProductivityScore(score)
+	if err != nil {
+		return dto.SaveProductivityResponse{}, err
+	}
+
+	loc := loadLocation(user.Timezone())
+	now := s.timeProvider.NowUTC()
+	today := dateOnlyLocal(now.In(loc))
+
+	cutoff := today.AddDate(0, -productivityRetentionMonths, 0)
+	if err := s.productivity.DeleteOlderThanForUser(user.ID(), cutoff); err != nil {
+		return dto.SaveProductivityResponse{}, err
+	}
+
+	existing, err := s.productivity.GetByUserAndDate(user.ID(), today)
+	if err != nil {
+		return dto.SaveProductivityResponse{}, err
+	}
+	if existing != nil {
+		return dto.SaveProductivityResponse{}, pkger.NewConflict(
+			AlreadyRatedCode,
+			"Вы уже оценили сегодня. Новая оценка будет доступна завтра",
+		)
+	}
+
+	record := entity.NewDailyProductivity(user.ID(), today, sc, now)
+	if err := s.productivity.Upsert(record); err != nil {
+		return dto.SaveProductivityResponse{}, err
+	}
+
+	return dto.SaveProductivityResponse{
+		Date:  today.Format("2006-01-02"),
+		Score: sc.Int(),
+	}, nil
+}
+
+func (s *ProductivityService) resolveUser(telegramID int64) (*entity.User, error) {
+	user, err := s.users.GetByTelegramID(telegramID)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return nil, pkger.NewNotFound("user not found")
+	}
+	return user, nil
+}
+
+func (s *ProductivityService) resolveRange(
+	period dto.ProductivityPeriod,
+	year, month int,
+	today time.Time,
+	loc *time.Location,
+) (from, to time.Time, respYear, respMonth int, err error) {
+	switch period {
+	case dto.PeriodWeek:
+		from = today.AddDate(0, 0, -6)
+		to = today
+	case dto.PeriodTwoWeeks:
+		from = today.AddDate(0, 0, -13)
+		to = today
+	case dto.PeriodMonth:
+		if year == 0 || month == 0 {
+			y, m, _ := today.Date()
+			year, month = y, int(m)
+		}
+		if month < 1 || month > 12 {
+			return time.Time{}, time.Time{}, 0, 0, pkger.NewValidation("invalid month")
+		}
+		from = time.Date(year, time.Month(month), 1, 0, 0, 0, 0, loc)
+		to = from.AddDate(0, 1, -1)
+		if to.After(today) {
+			to = today
+		}
+		respYear, respMonth = year, month
+	default:
+		return time.Time{}, time.Time{}, 0, 0, pkger.NewValidation("invalid period")
+	}
+	return from, to, respYear, respMonth, nil
+}
+
+func loadLocation(tz string) *time.Location {
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		return time.UTC
+	}
+	return loc
+}
+
+func dateOnlyLocal(t time.Time) time.Time {
+	y, m, d := t.Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, t.Location())
+}

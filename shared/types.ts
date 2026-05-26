@@ -13,6 +13,7 @@ export interface UserProfile {
 export interface Habit {
   id: string;
   title: string;
+  description: string;
   lives: number;
   days_passed: number;
   total_days: number;
@@ -25,8 +26,11 @@ export interface CreateHabitRequest {
 }
 
 export interface UpdateHabitRequest {
-  title?: string;
+  title: string;
+  description: string;
 }
+
+export const ALREADY_RATED_CODE = 'already_rated_today';
 
 export interface SyncUserRequest {
   timezone?: string;
@@ -38,3 +42,41 @@ export interface ApiError {
 }
 
 export const HABIT_CONFLICT_CODE = 'habit_exists';
+
+export type ProductivityPeriod = 'week' | 'two_weeks' | 'month';
+
+export interface ProductivityPoint {
+  date: string;
+  score: number | null;
+  is_today: boolean;
+}
+
+export interface MonthOption {
+  year: number;
+  month: number;
+  label: string;
+}
+
+export interface ProductivityStats {
+  period: ProductivityPeriod;
+  year?: number;
+  month?: number;
+  from: string;
+  to: string;
+  today: string;
+  today_score?: number | null;
+  points: ProductivityPoint[];
+}
+
+export interface ProductivityMonthsResponse {
+  months: MonthOption[];
+}
+
+export interface SaveProductivityRequest {
+  score: number;
+}
+
+export interface SaveProductivityResponse {
+  date: string;
+  score: number;
+}

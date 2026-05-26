@@ -3,12 +3,14 @@ import { Toaster } from 'react-hot-toast';
 import { ApiError } from '@/api/client';
 import { AddHabitModal } from '@/components/AddHabitModal';
 import { BottomNav } from '@/components/BottomNav';
+import { HabitDetailModal } from '@/components/HabitDetailModal';
+import { StatisticsModal } from '@/components/StatisticsModal';
 import { HabitCard } from '@/components/HabitCard';
 import { Header } from '@/components/Header';
 import { Starfield } from '@/components/Starfield';
 import { useTelegram } from '@/hooks/useTelegram';
 import { useAppStore } from '@/store/appStore';
-import { showDuplicateHabitToast } from '@/utils/toast';
+import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
 
 export default function App() {
   const { displayName, initials, photoUrl } = useTelegram();
@@ -17,9 +19,28 @@ export default function App() {
     presets,
     loading,
     addModalOpen,
+    statsOpen,
+    rateOpen,
+    statsLoading,
+    statsPeriod,
+    statsMonth,
+    statsMonths,
+    stats,
     boot,
     setAddModalOpen,
     addHabit,
+    openStats,
+    setStatsOpen,
+    setRateOpen,
+    setStatsPeriod,
+    setStatsMonth,
+    fetchStats,
+    saveTodayScore,
+    selectedHabitId,
+    setSelectedHabitId,
+    loadHabit,
+    updateHabitDetails,
+    removeHabit,
   } = useAppStore();
 
   useEffect(() => {
@@ -36,7 +57,11 @@ export default function App() {
           showDuplicateHabitToast();
           return;
         }
-        throw err;
+        if (err instanceof ApiError) {
+          showErrorToast(err.message);
+        } else {
+          showErrorToast('Не удалось добавить привычку. Запустите backend на :8080.');
+        }
       }
     },
     [addHabit],
@@ -60,11 +85,43 @@ export default function App() {
               Нажми «+», чтобы добавить первую.
             </p>
           ) : (
-            habits.map((habit) => <HabitCard key={habit.id} habit={habit} />)
+            habits.map((habit) => (
+              <HabitCard key={habit.id} habit={habit} onOpen={setSelectedHabitId} />
+            ))
           )}
         </main>
 
-        <BottomNav onAdd={() => setAddModalOpen(true)} />
+        <BottomNav onAdd={() => setAddModalOpen(true)} onStats={() => void openStats()} />
+
+        <StatisticsModal
+          open={statsOpen}
+          loading={statsLoading}
+          period={statsPeriod}
+          months={statsMonths}
+          selectedYear={statsMonth.year}
+          selectedMonth={statsMonth.month}
+          stats={stats}
+          rateOpen={rateOpen}
+          onClose={() => setStatsOpen(false)}
+          onPeriodChange={(p) => {
+            setStatsPeriod(p);
+          }}
+          onMonthChange={(y, m) => setStatsMonth(y, m)}
+          onRefresh={() => void fetchStats()}
+          onOpenRate={() => setRateOpen(true)}
+          onCloseRate={() => setRateOpen(false)}
+          onSaveScore={saveTodayScore}
+        />
+
+        <HabitDetailModal
+          habitId={selectedHabitId}
+          onClose={() => setSelectedHabitId(null)}
+          onLoad={loadHabit}
+          onSave={updateHabitDetails}
+          onDelete={async (id) => {
+            await removeHabit(id);
+          }}
+        />
 
         <AddHabitModal
           open={addModalOpen}

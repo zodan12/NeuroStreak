@@ -99,6 +99,23 @@ func (r *InMemoryHabitRepo) Archive(id valueobject.HabitID) error {
 	return nil
 }
 
+func (r *InMemoryHabitRepo) Delete(id valueobject.HabitID, userID int64) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	h, ok := r.data[id]
+	if !ok || h.UserID() != userID {
+		return errors.New("not found")
+	}
+	delete(r.data, id)
+	for i, p := range r.pendings {
+		if p.HabitID == id {
+			r.pendings = append(r.pendings[:i], r.pendings[i+1:]...)
+			break
+		}
+	}
+	return nil
+}
+
 func (r *InMemoryHabitRepo) AppendHistory(id valueobject.HabitID, t time.Time) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

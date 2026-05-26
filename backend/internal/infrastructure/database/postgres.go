@@ -25,6 +25,6 @@ func NewPostgresDB(host, port, user, password, dbname string) (*sql.DB, error) {
 		return nil, pkger.NewRepository("postgres ping failed: %v", err)
 	}
 
-	pkglog.L.Info("Successfully connected to PostgreSQL")
+	pkglog.L.Infof("Connected to PostgreSQL at %s:%s/%s", host, port, dbname)
 	return db, nil
 }

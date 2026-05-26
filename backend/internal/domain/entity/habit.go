@@ -11,6 +11,7 @@ type Habit struct {
 	id                 valueobject.HabitID
 	userID             int64
 	title              string
+	description        string
 	createdAt          time.Time
 	archived           bool
 	lives              valueobject.Lives
@@ -51,6 +52,11 @@ func (h *Habit) UserID() int64 {
 // Title возвращает название привычки.
 func (h *Habit) Title() string {
 	return h.title
+}
+
+// Description возвращает описание привычки.
+func (h *Habit) Description() string {
+	return h.description
 }
 
 // CreatedAt возвращает время создания привычки (UTC).
@@ -113,6 +119,42 @@ func (h *Habit) SetArchived(archived bool) {
 // SetTitle обновляет название привычки.
 func (h *Habit) SetTitle(title string) {
 	h.title = title
+}
+
+// SetDescription обновляет описание привычки.
+func (h *Habit) SetDescription(description string) {
+	h.description = description
+}
+
+// SetID задаёт идентификатор (при загрузке из БД).
+func (h *Habit) SetID(id valueobject.HabitID) {
+	h.id = id
+}
+
+// RehydrateHabit восстанавливает привычку из персистентного слоя.
+func RehydrateHabit(
+	id valueobject.HabitID,
+	userID int64,
+	title, description string,
+	createdAt time.Time,
+	archived bool,
+	lives valueobject.Lives,
+	lastCompletion *time.Time,
+	history []time.Time,
+) *Habit {
+	h := &Habit{
+		id:          id,
+		userID:      userID,
+		title:       title,
+		description: description,
+		createdAt:   createdAt.UTC(),
+		archived:    archived,
+		lives:       lives,
+		history:     make([]time.Time, len(history)),
+	}
+	copy(h.history, history)
+	h.lastCompletionDate = lastCompletion
+	return h
 }
 
 // AppendToHistory добавляет дату в историю (используется при загрузке из БД).

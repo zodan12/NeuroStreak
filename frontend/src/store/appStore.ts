@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { api } from '@/api/client';
-import type { Habit, UserProfile } from '@/types';
+import { api, ApiError } from '@/api/client';
+import type { Habit, MonthOption, ProductivityPeriod, ProductivityStats, UserProfile } from '@/types';
+import { showErrorToast } from '@/utils/toast';
 
 interface AppState {
   user: UserProfile | null;
@@ -8,11 +9,29 @@ interface AppState {
   presets: string[];
   loading: boolean;
   addModalOpen: boolean;
+  statsOpen: boolean;
+  rateOpen: boolean;
+  statsLoading: boolean;
+  statsPeriod: ProductivityPeriod;
+  statsMonth: { year: number; month: number };
+  statsMonths: MonthOption[];
+  stats: ProductivityStats | null;
+  selectedHabitId: string | null;
   boot: () => Promise<void>;
   setAddModalOpen: (open: boolean) => void;
+  setStatsOpen: (open: boolean) => void;
+  setRateOpen: (open: boolean) => void;
+  setStatsPeriod: (period: ProductivityPeriod) => void;
+  setStatsMonth: (year: number, month: number) => void;
+  openStats: () => Promise<void>;
+  fetchStats: () => Promise<void>;
+  saveTodayScore: (score: number) => Promise<void>;
   fetchHabits: () => Promise<void>;
   addHabit: (title: string) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
+  setSelectedHabitId: (id: string | null) => void;
+  loadHabit: (id: string) => Promise<Habit>;
+  updateHabitDetails: (id: string, title: string, description: string) => Promise<void>;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -21,8 +40,71 @@ export const useAppStore = create<AppState>((set, get) => ({
   presets: [],
   loading: true,
   addModalOpen: false,
+  statsOpen: false,
+  rateOpen: false,
+  statsLoading: false,
+  statsPeriod: 'month',
+  statsMonth: { year: new Date().getFullYear(), month: new Date().getMonth() + 1 },
+  statsMonths: [],
+  stats: null,
+  selectedHabitId: null,
 
   setAddModalOpen: (open) => set({ addModalOpen: open }),
+  setSelectedHabitId: (id) => set({ selectedHabitId: id }),
+  setStatsOpen: (open) => set({ statsOpen: open, rateOpen: false }),
+  setRateOpen: (open) => set({ rateOpen: open }),
+  setStatsPeriod: (period) => set({ statsPeriod: period }),
+  setStatsMonth: (year, month) => set({ statsMonth: { year, month } }),
+
+  openStats: async () => {
+    set({ statsOpen: true });
+    try {
+      const { months } = await api.getProductivityMonths();
+      const current = months[0];
+      set({
+        statsMonths: months,
+        statsMonth: current
+          ? { year: current.year, month: current.month }
+          : get().statsMonth,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Не удалось открыть статистику. Запустите backend (порт 8080).';
+      showErrorToast(msg);
+    }
+  },
+
+  fetchStats: async () => {
+    const { statsPeriod, statsMonth } = get();
+    set({ statsLoading: true });
+    try {
+      const stats = await api.getProductivityStats(
+        statsPeriod,
+        statsPeriod === 'month' ? statsMonth.year : undefined,
+        statsPeriod === 'month' ? statsMonth.month : undefined,
+      );
+      set({ stats });
+    } finally {
+      set({ statsLoading: false });
+    }
+  },
+
+  saveTodayScore: async (score) => {
+    await api.saveTodayProductivity({ score });
+    set({ rateOpen: false });
+    await get().fetchStats();
+  },
+
+  loadHabit: (id) => api.getHabit(id),
+
+  updateHabitDetails: async (id, title, description) => {
+    const habit = await api.updateHabit(id, { title, description });
+    set({
+      habits: get().habits.map((h) => (h.id === id ? habit : h)),
+    });
+  },
 
   boot: async () => {
     set({ loading: true });
@@ -32,6 +114,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       const [habits, presets] = await Promise.all([api.listHabits(), api.getPresets()]);
       set({ user, habits, presets });
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Нет связи с сервером. Запустите backend: go run . (порт 8080)';
+      showErrorToast(msg);
+      set({ habits: [], presets: [] });
     } finally {
       set({ loading: false });
     }

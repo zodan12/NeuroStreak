@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"strconv"
 
 	"github.com/joho/godotenv"
@@ -21,14 +22,14 @@ type Config struct {
 }
 
 func LoadFromEnv() *Config {
-	_ = godotenv.Load()
+	loadEnvFiles()
 
 	devTelegramID, _ := strconv.ParseInt(getEnvOrDefault("DEV_TELEGRAM_ID", "1"), 10, 64)
 
 	return &Config{
 		TelegramToken:       os.Getenv("TELEGRAM_BOT_TOKEN"),
 		DBHost:              getEnvOrDefault("DB_HOST", "localhost"),
-		DBPort:              getEnvOrDefault("DB_PORT", "5432"),
+		DBPort:              getEnvOrDefault("DB_PORT", "5434"),
 		DBUser:              getEnvOrDefault("DB_USER", "postgres"),
 		DBPassword:          getEnvOrDefault("DB_PASSWORD", "postgres"),
 		DBName:              getEnvOrDefault("DB_NAME", "habits_bot"),
@@ -36,6 +37,26 @@ func LoadFromEnv() *Config {
 		WebAppOrigins:       getEnvOrDefault("WEBAPP_ALLOWED_ORIGINS", "*"),
 		DevSkipTelegramAuth: getEnvOrDefault("DEV_SKIP_TG_AUTH", "false") == "true",
 		DevTelegramID:       devTelegramID,
+	}
+}
+
+func loadEnvFiles() {
+	_ = godotenv.Load()
+	cwd, _ := os.Getwd()
+	candidates := []string{
+		".env",
+		"backend/.env",
+		filepath.Join(cwd, ".env"),
+		filepath.Join(cwd, "backend", ".env"),
+		filepath.Join(cwd, "..", "backend", ".env"),
+	}
+	seen := make(map[string]struct{})
+	for _, p := range candidates {
+		if _, ok := seen[p]; ok {
+			continue
+		}
+		seen[p] = struct{}{}
+		_ = godotenv.Load(p)
 	}
 }
 

@@ -21,9 +21,10 @@ func NewPostgresHabitRepository(db *sql.DB) *PostgresHabitRepository {
 
 func (r *PostgresHabitRepository) Create(h *entity.Habit) error {
 	_, err := r.db.Exec(
-		`INSERT INTO habits (id, user_id, title, created_at, archived, lives, last_update_date, last_completion_date)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-		string(h.ID()), h.UserID(), h.Title(), h.CreatedAt(), h.IsArchived(), h.Lives().Count, h.Lives().LastUpdateDate, h.LastCompletionDate(),
+		`INSERT INTO habits (id, user_id, title, description, created_at, archived, lives, last_update_date, last_completion_date)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+		string(h.ID()), h.UserID(), h.Title(), h.Description(), h.CreatedAt(), h.IsArchived(),
+		h.Lives().Count, h.Lives().LastUpdateDate, h.LastCompletionDate(),
 	)
 	if err != nil {
 		pkglog.L.Errorf("failed to create habit: %v", err)
@@ -34,51 +35,15 @@ func (r *PostgresHabitRepository) Create(h *entity.Habit) error {
 
 func (r *PostgresHabitRepository) GetByID(id valueobject.HabitID) (*entity.Habit, error) {
 	row := r.db.QueryRow(
-		`SELECT id, user_id, title, created_at, archived, lives, last_update_date, last_completion_date
-		 FROM habits WHERE id = $1`,
+		`SELECT `+habitSelectCols+` FROM habits WHERE id = $1`,
 		string(id),
 	)
-
-	var habitID valueobject.HabitID
-	var userID int64
-	var title string
-	var createdAt time.Time
-	var archived bool
-	var livesCount int
-	var lastUpdateDate time.Time
-	var lastCompletionDate sql.NullTime
-
-	err := row.Scan(&habitID, &userID, &title, &createdAt, &archived, &livesCount, &lastUpdateDate, &lastCompletionDate)
-	if err == sql.ErrNoRows {
-		return nil, pkger.NewNotFound("habit not found")
-	}
+	history, _ := r.loadHistory(id)
+	h, err := scanHabitRow(row, history)
 	if err != nil {
 		pkglog.L.Errorf("failed to get habit: %v", err)
-		return nil, pkger.NewRepository("query failed: %v", err)
 	}
-
-	// Восстанавливаем объект Habit
-	h, err := entity.NewHabit(userID, title, createdAt)
-	if err != nil {
-		pkglog.L.Errorf("failed to create habit object: %v", err)
-		return nil, pkger.NewRepository("object creation failed: %v", err)
-	}
-
-	// Устанавливаем дополнительные поля через setters
-	h.SetArchived(archived)
-	lives, _ := valueobject.NewLives(livesCount, lastUpdateDate)
-	h.SetLives(lives)
-	if lastCompletionDate.Valid {
-		h.SetLastCompletionDate(&lastCompletionDate.Time)
-	}
-
-	// Загружаем историю выполнений
-	history, _ := r.loadHistory(id)
-	for _, t := range history {
-		h.AppendToHistory(t)
-	}
-
-	return h, nil
+	return h, err
 }
 
 func (r *PostgresHabitRepository) ExistsByUserAndTitle(userID int64, title string) (bool, error) {
@@ -103,14 +68,12 @@ func (r *PostgresHabitRepository) ListByUser(userID int64, includeArchived bool)
 
 	if includeArchived {
 		rows, err = r.db.Query(
-			`SELECT id, user_id, title, created_at, archived, lives, last_update_date, last_completion_date
-			 FROM habits WHERE user_id = $1`,
+			`SELECT `+habitSelectCols+` FROM habits WHERE user_id = $1`,
 			userID,
 		)
 	} else {
 		rows, err = r.db.Query(
-			`SELECT id, user_id, title, created_at, archived, lives, last_update_date, last_completion_date
-			 FROM habits WHERE user_id = $1 AND archived = false`,
+			`SELECT `+habitSelectCols+` FROM habits WHERE user_id = $1 AND archived = false`,
 			userID,
 		)
 	}
@@ -121,55 +84,19 @@ func (r *PostgresHabitRepository) ListByUser(userID int64, includeArchived bool)
 	}
 	defer rows.Close()
 
-	var habits []*entity.Habit
-	for rows.Next() {
-		var habitID valueobject.HabitID
-		var hUserID int64
-		var title string
-		var createdAt time.Time
-		var archived bool
-		var livesCount int
-		var lastUpdateDate time.Time
-		var lastCompletionDate sql.NullTime
-
-		if err := rows.Scan(&habitID, &hUserID, &title, &createdAt, &archived, &livesCount, &lastUpdateDate, &lastCompletionDate); err != nil {
-			pkglog.L.Errorf("failed to scan habit row: %v", err)
-			return nil, pkger.NewRepository("scan failed: %v", err)
-		}
-
-		// Восстанавливаем объект Habit
-		h, err := entity.NewHabit(hUserID, title, createdAt)
-		if err != nil {
-			pkglog.L.Errorf("failed to create habit object: %v", err)
-			continue
-		}
-
-		h.SetArchived(archived)
-		lives, _ := valueobject.NewLives(livesCount, lastUpdateDate)
-		h.SetLives(lives)
-		if lastCompletionDate.Valid {
-			h.SetLastCompletionDate(&lastCompletionDate.Time)
-		}
-
-		history, _ := r.loadHistory(habitID)
-		for _, t := range history {
-			h.AppendToHistory(t)
-		}
-
-		habits = append(habits, h)
-	}
-	if err := rows.Err(); err != nil {
+	habits, err := scanHabitRows(rows, r.loadHistory)
+	if err != nil {
 		pkglog.L.Errorf("error iterating habit rows: %v", err)
-		return nil, pkger.NewRepository("iteration failed: %v", err)
+		return nil, err
 	}
 	return habits, nil
 }
 
 func (r *PostgresHabitRepository) Update(h *entity.Habit) error {
 	_, err := r.db.Exec(
-		`UPDATE habits SET user_id = $1, title = $2, archived = $3, lives = $4, last_update_date = $5, last_completion_date = $6
-		 WHERE id = $7`,
-		h.UserID(), h.Title(), h.IsArchived(), h.Lives().Count, h.Lives().LastUpdateDate, h.LastCompletionDate(), string(h.ID()),
+		`UPDATE habits SET user_id = $1, title = $2, description = $3, archived = $4, lives = $5, last_update_date = $6, last_completion_date = $7
+		 WHERE id = $8`,
+		h.UserID(), h.Title(), h.Description(), h.IsArchived(), h.Lives().Count, h.Lives().LastUpdateDate, h.LastCompletionDate(), string(h.ID()),
 	)
 	if err != nil {
 		pkglog.L.Errorf("failed to update habit: %v", err)
@@ -183,6 +110,19 @@ func (r *PostgresHabitRepository) Archive(id valueobject.HabitID) error {
 	if err != nil {
 		pkglog.L.Errorf("failed to archive habit: %v", err)
 		return pkger.NewRepository("update failed: %v", err)
+	}
+	return nil
+}
+
+func (r *PostgresHabitRepository) Delete(id valueobject.HabitID, userID int64) error {
+	res, err := r.db.Exec("DELETE FROM habits WHERE id = $1 AND user_id = $2", string(id), userID)
+	if err != nil {
+		pkglog.L.Errorf("failed to delete habit: %v", err)
+		return pkger.NewRepository("delete failed: %v", err)
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		return pkger.NewNotFound("habit not found")
 	}
 	return nil
 }

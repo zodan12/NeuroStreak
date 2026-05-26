@@ -1,4 +1,4 @@
-/* Статичный жёлто-оранжевый градиент для кнопок и полос прогресса */
+/* Статичный жёлто-оранжевый градиент для кнопок */
 :root {
   --accent-gradient: linear-gradient(135deg, #ff9500 0%, #ffb800 55%, #ffe08a 100%);
 }
@@ -7,63 +7,82 @@
   background: var(--accent-gradient);
 }
 
-@keyframes add-glow-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 16px rgba(255, 120, 40, 0.4),
-      0 0 32px rgba(255, 180, 80, 0.2);
-  }
-  50% {
-    box-shadow:
-      0 0 22px rgba(255, 150, 60, 0.55),
-      0 0 40px rgba(255, 200, 120, 0.3);
-  }
-}
-
-/* Лава-лампа только для кнопки «+» */
-@keyframes lava-drift-1 {
-  0%,
-  100% {
-    transform: translate(-35%, -25%) scale(1);
-  }
-  33% {
-    transform: translate(25%, 15%) scale(1.15);
-  }
-  66% {
-    transform: translate(-15%, 35%) scale(0.92);
-  }
-}
-
-@keyframes lava-drift-2 {
-  0%,
-  100% {
-    transform: translate(30%, 25%) scale(0.95);
-  }
-  40% {
-    transform: translate(-30%, -20%) scale(1.2);
-  }
-  70% {
-    transform: translate(10%, -30%) scale(1.05);
-  }
-}
-
-@keyframes lava-drift-3 {
-  0%,
-  100% {
-    transform: translate(5%, 30%) scale(1.1);
-  }
-  50% {
-    transform: translate(-25%, -15%) scale(0.88);
+/* Лава-лампа внутри кнопки «+» — плавное переливание, без свечения снаружи */
+@keyframes lava-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 @keyframes lava-hue-shift {
   0%,
   100% {
-    filter: blur(14px) saturate(1.1);
+    filter: hue-rotate(0deg) saturate(1);
   }
   50% {
-    filter: blur(16px) saturate(1.35);
+    filter: hue-rotate(14deg) saturate(1.25);
+  }
+}
+
+@keyframes lava-drift-1 {
+  0%,
+  100% {
+    transform: translate(-32%, -22%) scale(1);
+  }
+  33% {
+    transform: translate(24%, 14%) scale(1.2);
+  }
+  66% {
+    transform: translate(-14%, 34%) scale(0.88);
+  }
+}
+
+@keyframes lava-drift-2 {
+  0%,
+  100% {
+    transform: translate(28%, 18%) scale(1.05);
+  }
+  40% {
+    transform: translate(-26%, -12%) scale(1.15);
+  }
+  70% {
+    transform: translate(8%, -28%) scale(0.92);
+  }
+}
+
+@keyframes lava-drift-3 {
+  0%,
+  100% {
+    transform: translate(-8%, 26%) scale(0.95);
+  }
+  45% {
+    transform: translate(18%, -20%) scale(1.12);
+  }
+  80% {
+    transform: translate(-22%, -8%) scale(1.05);
+  }
+}
+
+@keyframes lava-glow-inner {
+  0%,
+  100% {
+    box-shadow: inset 0 0 14px rgba(255, 149, 0, 0.45);
+  }
+  50% {
+    box-shadow: inset 0 0 24px rgba(255, 120, 20, 0.6);
+  }
+}
+
+@keyframes lava-edge-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 14px 4px rgba(255, 149, 0, 0.3),
+      0 0 26px 8px rgba(255, 100, 20, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 20px 6px rgba(255, 170, 50, 0.42),
+      0 0 36px 12px rgba(255, 120, 30, 0.26);
   }
 }
