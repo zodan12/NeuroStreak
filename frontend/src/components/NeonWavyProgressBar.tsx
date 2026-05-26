@@ -139,7 +139,9 @@ export default function NeonWavyProgressBar({
       const elapsed = (now - start) / 1000;
       const w = measureWidth();
       const t = (elapsed / DUR_SEC) % 1;
-      const shiftPx = (-w * t).toFixed(3);
+      // Движение слева направо: SVG сдвигается с -w к 0, видимая часть
+      // «перематывается» вправо. На стыках копия 1 == копия 2 → seamless.
+      const shiftPx = (-w * (1 - t)).toFixed(3);
       for (let i = 0; i < layerRefs.current.length; i++) {
         const el = layerRefs.current[i];
         if (!el) continue;

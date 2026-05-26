@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { ApiError } from '@/api/client';
 import { AddHabitModal } from '@/components/AddHabitModal';
+import { Alien } from '@/components/Alien';
 import { BottomNav } from '@/components/BottomNav';
 import { HabitDetailModal } from '@/components/HabitDetailModal';
 import { StatisticsModal } from '@/components/StatisticsModal';
@@ -76,6 +77,7 @@ export default function App() {
         <Header displayName={displayName} initials={initials} photoUrl={userPhoto} />
 
         <main className="app__main">
+          <Alien />
           {loading ? (
             <p className="app__loading">Загрузка…</p>
           ) : habits.length === 0 ? (
