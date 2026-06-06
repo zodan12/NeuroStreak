@@ -4,14 +4,15 @@ import "time"
 
 // User представляет пользователя бота.
 type User struct {
-	id         int64
-	telegramID int64
-	timezone   string
-	firstName  string
-	lastName   string
-	username   string
-	photoURL   string
-	createdAt  time.Time
+	id               int64
+	telegramID       int64
+	timezone         string
+	autoThemeEnabled bool
+	firstName        string
+	lastName         string
+	username         string
+	photoURL         string
+	createdAt        time.Time
 }
 
 // NewUser создаёт нового пользователя с указанным timezone.

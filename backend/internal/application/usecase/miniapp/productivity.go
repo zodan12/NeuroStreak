@@ -14,6 +14,7 @@ import (
 
 const (
 	productivityRetentionMonths = 3
+	maxWeekOffset               = 12
 	AlreadyRatedCode            = "already_rated_today"
 )
 
@@ -56,7 +57,7 @@ func (s *ProductivityService) ListMonths(telegramID int64) (dto.ProductivityMont
 	return dto.ProductivityMonthsResponse{Months: months}, nil
 }
 
-func (s *ProductivityService) GetStats(telegramID int64, period dto.ProductivityPeriod, year, month int) (dto.ProductivityStatsResponse, error) {
+func (s *ProductivityService) GetStats(telegramID int64, period dto.ProductivityPeriod, year, month, weekOffset int) (dto.ProductivityStatsResponse, error) {
 	user, err := s.resolveUser(telegramID)
 	if err != nil {
 		return dto.ProductivityStatsResponse{}, err
@@ -65,7 +66,14 @@ func (s *ProductivityService) GetStats(telegramID int64, period dto.Productivity
 	now := s.timeProvider.NowUTC().In(loc)
 	today := dateOnlyLocal(now)
 
-	from, to, respYear, respMonth, err := s.resolveRange(period, year, month, today, loc)
+	if weekOffset < 0 {
+		weekOffset = 0
+	}
+	if weekOffset > maxWeekOffset {
+		weekOffset = maxWeekOffset
+	}
+
+	from, to, respYear, respMonth, err := s.resolveRange(period, year, month, weekOffset, today, loc)
 	if err != nil {
 		return dto.ProductivityStatsResponse{}, err
 	}
@@ -97,15 +105,27 @@ func (s *ProductivityService) GetStats(telegramID int64, period dto.Productivity
 		})
 	}
 
+	// Оценка за сегодня — всегда отдельно, даже если сегодня вне выбранного диапазона.
 	var todayScore *int
-	if v, ok := byDate[today.Format("2006-01-02")]; ok {
+	todayKey := today.Format("2006-01-02")
+	if v, ok := byDate[todayKey]; ok {
 		todayScore = &v
+	} else {
+		todayRecord, err := s.productivity.GetByUserAndDate(user.ID(), today)
+		if err != nil {
+			return dto.ProductivityStatsResponse{}, err
+		}
+		if todayRecord != nil {
+			sc := todayRecord.Score().Int()
+			todayScore = &sc
+		}
 	}
 
 	return dto.ProductivityStatsResponse{
 		Period:     period,
 		Year:       respYear,
 		Month:      respMonth,
+		WeekOffset: weekOffset,
 		From:       from.Format("2006-01-02"),
 		To:         to.Format("2006-01-02"),
 		Today:      today.Format("2006-01-02"),
@@ -137,14 +157,15 @@ func (s *ProductivityService) SaveToday(telegramID int64, score int) (dto.SavePr
 	if err != nil {
 		return dto.SaveProductivityResponse{}, err
 	}
+
+	var record *entity.DailyProductivity
 	if existing != nil {
-		return dto.SaveProductivityResponse{}, pkger.NewConflict(
-			AlreadyRatedCode,
-			"Вы уже оценили сегодня. Новая оценка будет доступна завтра",
-		)
+		existing.UpdateScore(sc, now)
+		record = existing
+	} else {
+		record = entity.NewDailyProductivity(user.ID(), today, sc, now)
 	}
 
-	record := entity.NewDailyProductivity(user.ID(), today, sc, now)
 	if err := s.productivity.Upsert(record); err != nil {
 		return dto.SaveProductivityResponse{}, err
 	}
@@ -168,17 +189,17 @@ func (s *ProductivityService) resolveUser(telegramID int64) (*entity.User, error
 
 func (s *ProductivityService) resolveRange(
 	period dto.ProductivityPeriod,
-	year, month int,
+	year, month, weekOffset int,
 	today time.Time,
 	loc *time.Location,
 ) (from, to time.Time, respYear, respMonth int, err error) {
 	switch period {
 	case dto.PeriodWeek:
-		from = today.AddDate(0, 0, -6)
-		to = today
+		to = today.AddDate(0, 0, -weekOffset*7)
+		from = to.AddDate(0, 0, -6)
 	case dto.PeriodTwoWeeks:
-		from = today.AddDate(0, 0, -13)
-		to = today
+		to = today.AddDate(0, 0, -weekOffset*14)
+		from = to.AddDate(0, 0, -13)
 	case dto.PeriodMonth:
 		if year == 0 || month == 0 {
 			y, m, _ := today.Date()

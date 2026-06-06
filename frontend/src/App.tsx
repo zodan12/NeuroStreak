@@ -2,13 +2,12 @@ import { useCallback, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { ApiError } from '@/api/client';
 import { AddHabitModal } from '@/components/AddHabitModal';
-import { Alien } from '@/components/Alien';
 import { BottomNav } from '@/components/BottomNav';
 import { HabitDetailModal } from '@/components/HabitDetailModal';
 import { StatisticsModal } from '@/components/StatisticsModal';
 import { HabitCard } from '@/components/HabitCard';
 import { Header } from '@/components/Header';
-import { Starfield } from '@/components/Starfield';
+import { ThemeBackground } from '@/components/ThemeBackground';
 import { useTelegram } from '@/hooks/useTelegram';
 import { useAppStore } from '@/store/appStore';
 import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
@@ -25,8 +24,10 @@ export default function App() {
     statsLoading,
     statsPeriod,
     statsMonth,
+    statsWeekOffset,
     statsMonths,
     stats,
+    todayRatedScore,
     boot,
     setAddModalOpen,
     addHabit,
@@ -35,6 +36,7 @@ export default function App() {
     setRateOpen,
     setStatsPeriod,
     setStatsMonth,
+    setStatsWeekOffset,
     fetchStats,
     saveTodayScore,
     selectedHabitId,
@@ -72,23 +74,30 @@ export default function App() {
 
   return (
     <>
-      <Starfield />
+      <ThemeBackground />
       <div className="app">
         <Header displayName={displayName} initials={initials} photoUrl={userPhoto} />
 
         <main className="app__main">
-          <Alien />
           {loading ? (
             <p className="app__loading">Загрузка…</p>
           ) : habits.length === 0 ? (
-            <p className="app__empty">
-              Пока нет привычек.
-              <br />
-              Нажми «+», чтобы добавить первую.
-            </p>
+            <div className="app__empty-panel glass-surface">
+              <span className="glass-edge" aria-hidden />
+              <p className="app__empty">
+                Пока нет привычек.
+                <br />
+                Нажми «+», чтобы добавить первую.
+              </p>
+            </div>
           ) : (
-            habits.map((habit) => (
-              <HabitCard key={habit.id} habit={habit} onOpen={setSelectedHabitId} />
+            habits.map((habit, idx) => (
+              <HabitCard
+                key={habit.id}
+                habit={habit}
+                onOpen={setSelectedHabitId}
+                appearIndex={idx}
+              />
             ))
           )}
         </main>
@@ -102,17 +111,20 @@ export default function App() {
           months={statsMonths}
           selectedYear={statsMonth.year}
           selectedMonth={statsMonth.month}
+          weekOffset={statsWeekOffset}
           stats={stats}
+          todayRatedScore={todayRatedScore}
           rateOpen={rateOpen}
           onClose={() => setStatsOpen(false)}
           onPeriodChange={(p) => {
             setStatsPeriod(p);
           }}
           onMonthChange={(y, m) => setStatsMonth(y, m)}
+          onWeekOffsetChange={(offset) => setStatsWeekOffset(offset)}
           onRefresh={() => void fetchStats()}
           onOpenRate={() => setRateOpen(true)}
           onCloseRate={() => setRateOpen(false)}
-          onSaveScore={saveTodayScore}
+          onSaveScore={(score, edit) => saveTodayScore(score, { edit })}
         />
 
         <HabitDetailModal
@@ -135,32 +147,6 @@ export default function App() {
       </div>
 
       <Toaster containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
-      <style>{`
-        .dup-toast {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 12px 18px;
-          border-radius: 14px;
-          background: #1a1a1a;
-          border: 1px solid #333;
-          color: #fff;
-          font-size: 14px;
-          font-weight: 500;
-          box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-          opacity: 0;
-          transform: translateY(-8px);
-          transition: all 0.25s ease;
-        }
-        .dup-toast--visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
-        .dup-toast__icon {
-          color: #ffb800;
-          flex-shrink: 0;
-        }
-      `}</style>
     </>
   );
 }

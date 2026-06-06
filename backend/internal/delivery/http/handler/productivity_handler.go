@@ -42,8 +42,9 @@ func (h *ProductivityHandler) Stats(w http.ResponseWriter, r *http.Request) {
 	period := dto.ProductivityPeriod(r.URL.Query().Get("period"))
 	year, _ := strconv.Atoi(r.URL.Query().Get("year"))
 	month, _ := strconv.Atoi(r.URL.Query().Get("month"))
+	weekOffset, _ := strconv.Atoi(r.URL.Query().Get("week_offset"))
 
-	resp, err := h.svc.GetStats(tg.ID, period, year, month)
+	resp, err := h.svc.GetStats(tg.ID, period, year, month, weekOffset)
 	if err != nil {
 		writeError(w, err)
 		return

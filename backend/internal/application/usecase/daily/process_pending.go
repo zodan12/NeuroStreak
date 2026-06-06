@@ -26,22 +26,24 @@ func (uc *ProcessPendingCheckinsUseCase) Execute() error {
 		return pkger.NewRepository("list pending failed: %v", err)
 	}
 	for _, p := range pendings {
-		// Treat as "no" — decrease life
 		h, err := uc.habits.GetByID(p.HabitID)
 		if err != nil {
 			pkglog.L.Errorf("failed to get habit %s for pending processing: %v", p.HabitID, err)
 			continue
 		}
 		burned := h.BurnLife(now)
-		if err := uc.habits.Update(h); err != nil {
-			pkglog.L.Errorf("failed to update habit %s after burn: %v", p.HabitID, err)
-			continue
-		}
 		if burned {
+			if err := uc.habits.Update(h); err != nil {
+				pkglog.L.Errorf("failed to update habit %s after burn: %v", p.HabitID, err)
+				continue
+			}
 			note := "У вас сгорела жизнь у привычки " + h.Title() + "."
 			if err := uc.notifier.SendMorning(p.UserID, note); err != nil {
 				pkglog.L.Warnf("failed to notify user %d about burned life: %v", p.UserID, err)
 			}
+		}
+		if err := uc.habits.DeletePendingCheckinByID(p.ID); err != nil {
+			pkglog.L.Errorf("failed to delete pending checkin %d: %v", p.ID, err)
 		}
 	}
 	return nil

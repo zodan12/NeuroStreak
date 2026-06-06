@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { api, ApiError } from '@/api/client';
 import type { Habit, MonthOption, ProductivityPeriod, ProductivityStats, UserProfile } from '@/types';
-import { showErrorToast } from '@/utils/toast';
+import { showErrorToast, showProgressSavedToast, showScoreUpdatedToast } from '@/utils/toast';
 
 interface AppState {
   user: UserProfile | null;
@@ -14,8 +14,11 @@ interface AppState {
   statsLoading: boolean;
   statsPeriod: ProductivityPeriod;
   statsMonth: { year: number; month: number };
+  statsWeekOffset: number;
   statsMonths: MonthOption[];
   stats: ProductivityStats | null;
+  /** Оценка за сегодня — сохраняется при смене периода графика. */
+  todayRatedScore: number | null;
   selectedHabitId: string | null;
   boot: () => Promise<void>;
   setAddModalOpen: (open: boolean) => void;
@@ -23,9 +26,10 @@ interface AppState {
   setRateOpen: (open: boolean) => void;
   setStatsPeriod: (period: ProductivityPeriod) => void;
   setStatsMonth: (year: number, month: number) => void;
+  setStatsWeekOffset: (offset: number) => void;
   openStats: () => Promise<void>;
   fetchStats: () => Promise<void>;
-  saveTodayScore: (score: number) => Promise<void>;
+  saveTodayScore: (score: number, options?: { edit?: boolean }) => Promise<void>;
   fetchHabits: () => Promise<void>;
   addHabit: (title: string) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
@@ -45,19 +49,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   statsLoading: false,
   statsPeriod: 'month',
   statsMonth: { year: new Date().getFullYear(), month: new Date().getMonth() + 1 },
+  statsWeekOffset: 0,
   statsMonths: [],
   stats: null,
+  todayRatedScore: null,
   selectedHabitId: null,
 
   setAddModalOpen: (open) => set({ addModalOpen: open }),
   setSelectedHabitId: (id) => set({ selectedHabitId: id }),
   setStatsOpen: (open) => set({ statsOpen: open, rateOpen: false }),
   setRateOpen: (open) => set({ rateOpen: open }),
-  setStatsPeriod: (period) => set({ statsPeriod: period }),
+  setStatsPeriod: (period) => set({ statsPeriod: period, statsWeekOffset: 0 }),
   setStatsMonth: (year, month) => set({ statsMonth: { year, month } }),
+  setStatsWeekOffset: (offset) => set({ statsWeekOffset: Math.max(0, Math.min(12, offset)) }),
 
   openStats: async () => {
-    set({ statsOpen: true });
+    set({ statsOpen: true, statsWeekOffset: 0 });
     try {
       const { months } = await api.getProductivityMonths();
       const current = months[0];
@@ -77,23 +84,31 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   fetchStats: async () => {
-    const { statsPeriod, statsMonth } = get();
+    const { statsPeriod, statsMonth, statsWeekOffset } = get();
     set({ statsLoading: true });
     try {
       const stats = await api.getProductivityStats(
         statsPeriod,
         statsPeriod === 'month' ? statsMonth.year : undefined,
         statsPeriod === 'month' ? statsMonth.month : undefined,
+        statsPeriod === 'week' ? statsWeekOffset : undefined,
       );
-      set({ stats });
+      const todayRatedScore =
+        stats.today_score != null ? stats.today_score : get().todayRatedScore;
+      set({ stats, todayRatedScore });
     } finally {
       set({ statsLoading: false });
     }
   },
 
-  saveTodayScore: async (score) => {
+  saveTodayScore: async (score, options) => {
     await api.saveTodayProductivity({ score });
-    set({ rateOpen: false });
+    set({ rateOpen: false, todayRatedScore: score });
+    if (options?.edit) {
+      showScoreUpdatedToast();
+    } else {
+      showProgressSavedToast();
+    }
     await get().fetchStats();
   },
 

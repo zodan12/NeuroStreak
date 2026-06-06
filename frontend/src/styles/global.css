@@ -38,6 +38,17 @@ body {
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
   max-width: 100vw;
+  /* Скрываем системный scrollbar, чтобы fixed-элементы (модалки)
+     были ровно в границах viewport и не торчали под полосой прокрутки.
+     Сам скролл работает: колесом мыши / тачем / клавиатурой. */
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;        /* старые Edge/IE */
+}
+
+body::-webkit-scrollbar,
+html::-webkit-scrollbar,
+#root::-webkit-scrollbar {
+  display: none;                   /* Chromium / WebKit */
 }
 
 button {
@@ -59,7 +70,9 @@ input {
   display: flex;
   flex-direction: column;
   padding: 0 20px calc(100px + var(--safe-bottom));
-  z-index: 1;
+  /* НЕТ z-index: иначе .app становится отдельным stacking-context и
+     backdrop-filter в её детях перестаёт «видеть» планету за стеклом.
+     Слои поднимаются индивидуально (Header/HabitCard → z=2/3). */
 }
 
 .app__main {
@@ -75,16 +88,22 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.52);
   font-size: 15px;
+}
+
+.app__empty-panel {
+  position: relative;
+  padding: 28px 22px;
 }
 
 .app__empty {
   text-align: center;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.52);
   font-size: 14px;
-  padding: 48px 16px;
   line-height: 1.5;
+  position: relative;
+  z-index: 2;
 }
 
 .gradient-text {

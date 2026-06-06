@@ -16,9 +16,10 @@ type DemoHabit struct {
 }
 
 type InMemoryHabitRepo struct {
-	mu       sync.RWMutex
-	data     map[valueobject.HabitID]*entity.Habit
-	pendings []PendingEntry
+	mu          sync.RWMutex
+	data        map[valueobject.HabitID]*entity.Habit
+	pendings    []PendingEntry
+	nextPending int64
 }
 
 func NewInMemoryHabitRepo() *InMemoryHabitRepo {
@@ -130,6 +131,7 @@ func (r *InMemoryHabitRepo) AppendHistory(id valueobject.HabitID, t time.Time) e
 }
 
 type PendingEntry struct {
+	ID      int64
 	HabitID valueobject.HabitID
 	UserID  int64
 	SentAt  time.Time
@@ -139,7 +141,9 @@ type PendingEntry struct {
 func (r *InMemoryHabitRepo) CreatePendingCheckin(habitID valueobject.HabitID, userID int64, dueAt time.Time) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.nextPending++
 	r.pendings = append(r.pendings, PendingEntry{
+		ID:      r.nextPending,
 		HabitID: habitID,
 		UserID:  userID,
 		SentAt:  time.Now().UTC(),
@@ -148,13 +152,25 @@ func (r *InMemoryHabitRepo) CreatePendingCheckin(habitID valueobject.HabitID, us
 	return nil
 }
 
+func (r *InMemoryHabitRepo) HasOpenPendingCheckin(habitID valueobject.HabitID, now time.Time) (bool, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for _, p := range r.pendings {
+		if p.HabitID == habitID && p.DueAt.After(now.UTC()) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func (r *InMemoryHabitRepo) ListPendingCheckinsDue(before time.Time) ([]repository.PendingCheckin, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	res := make([]repository.PendingCheckin, 0)
 	for _, p := range r.pendings {
-		if p.DueAt.Before(before) {
+		if !p.DueAt.After(before.UTC()) {
 			res = append(res, repository.PendingCheckin{
+				ID:      p.ID,
 				HabitID: p.HabitID,
 				UserID:  p.UserID,
 				SentAt:  p.SentAt,
@@ -168,12 +184,25 @@ func (r *InMemoryHabitRepo) ListPendingCheckinsDue(before time.Time) ([]reposito
 func (r *InMemoryHabitRepo) DeletePendingCheckin(habitID valueobject.HabitID) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	filtered := r.pendings[:0]
+	for _, p := range r.pendings {
+		if p.HabitID != habitID {
+			filtered = append(filtered, p)
+		}
+	}
+	r.pendings = filtered
+	return nil
+}
+
+func (r *InMemoryHabitRepo) DeletePendingCheckinByID(id int64) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	for i, p := range r.pendings {
-		if p.HabitID == habitID {
+		if p.ID == id {
 			r.pendings = append(r.pendings[:i], r.pendings[i+1:]...)
 			return nil
 		}
 	}
-	return nil // doesn't error if not found
+	return nil
 }
 

@@ -151,9 +151,25 @@ func (r *PostgresHabitRepository) CreatePendingCheckin(habitID valueobject.Habit
 	return nil
 }
 
+func (r *PostgresHabitRepository) HasOpenPendingCheckin(habitID valueobject.HabitID, now time.Time) (bool, error) {
+	var exists bool
+	err := r.db.QueryRow(
+		`SELECT EXISTS(
+			SELECT 1 FROM pending_checkins
+			WHERE habit_id = $1 AND due_at > $2
+		)`,
+		string(habitID), now.UTC(),
+	).Scan(&exists)
+	if err != nil {
+		pkglog.L.Errorf("failed to check open pending checkin: %v", err)
+		return false, pkger.NewRepository("query failed: %v", err)
+	}
+	return exists, nil
+}
+
 func (r *PostgresHabitRepository) ListPendingCheckinsDue(before time.Time) ([]repository.PendingCheckin, error) {
 	rows, err := r.db.Query(
-		"SELECT habit_id, user_id, sent_at, due_at FROM pending_checkins WHERE due_at <= $1",
+		"SELECT id, habit_id, user_id, sent_at, due_at FROM pending_checkins WHERE due_at <= $1 ORDER BY id",
 		before.UTC(),
 	)
 	if err != nil {
@@ -166,7 +182,7 @@ func (r *PostgresHabitRepository) ListPendingCheckinsDue(before time.Time) ([]re
 	for rows.Next() {
 		var p repository.PendingCheckin
 		var habitIDStr string
-		if err := rows.Scan(&habitIDStr, &p.UserID, &p.SentAt, &p.DueAt); err != nil {
+		if err := rows.Scan(&p.ID, &habitIDStr, &p.UserID, &p.SentAt, &p.DueAt); err != nil {
 			pkglog.L.Errorf("failed to scan pending row: %v", err)
 			return nil, pkger.NewRepository("scan failed: %v", err)
 		}
@@ -186,6 +202,15 @@ func (r *PostgresHabitRepository) DeletePendingCheckin(habitID valueobject.Habit
 	_, err := r.db.Exec("DELETE FROM pending_checkins WHERE habit_id = $1", string(habitID))
 	if err != nil {
 		pkglog.L.Errorf("failed to delete pending checkin: %v", err)
+		return pkger.NewRepository("delete failed: %v", err)
+	}
+	return nil
+}
+
+func (r *PostgresHabitRepository) DeletePendingCheckinByID(id int64) error {
+	_, err := r.db.Exec("DELETE FROM pending_checkins WHERE id = $1", id)
+	if err != nil {
+		pkglog.L.Errorf("failed to delete pending checkin by id: %v", err)
 		return pkger.NewRepository("delete failed: %v", err)
 	}
 	return nil

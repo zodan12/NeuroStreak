@@ -27,12 +27,15 @@ type HabitRepository interface {
 	AppendHistory(id valueobject.HabitID, t time.Time) error
 	// Pending checkins: when a checkin was sent and awaiting response
 	CreatePendingCheckin(habitID valueobject.HabitID, userID int64, dueAt time.Time) error
+	HasOpenPendingCheckin(habitID valueobject.HabitID, now time.Time) (bool, error)
 	ListPendingCheckinsDue(before time.Time) ([]PendingCheckin, error)
 	DeletePendingCheckin(habitID valueobject.HabitID) error
+	DeletePendingCheckinByID(id int64) error
 }
 
 // PendingCheckin описывает отправленный чек-ин, ожидающий ответа.
 type PendingCheckin struct {
+	ID      int64
 	HabitID valueobject.HabitID
 	UserID  int64
 	SentAt  time.Time

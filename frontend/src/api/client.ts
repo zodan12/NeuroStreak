@@ -93,10 +93,16 @@ export const api = {
   getProductivityMonths: () =>
     request<ProductivityMonthsResponse>('/api/v1/productivity/months'),
 
-  getProductivityStats: (period: ProductivityPeriod, year?: number, month?: number) => {
+  getProductivityStats: (
+    period: ProductivityPeriod,
+    year?: number,
+    month?: number,
+    weekOffset?: number,
+  ) => {
     const params = new URLSearchParams({ period });
     if (year) params.set('year', String(year));
     if (month) params.set('month', String(month));
+    if (weekOffset && weekOffset > 0) params.set('week_offset', String(weekOffset));
     return request<ProductivityStats>(`/api/v1/productivity/stats?${params}`);
   },
 

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { CloseIcon } from './Icons';
+import { useEffect, useMemo, useState } from 'react';
+import { ApiError } from '@/api/client';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PencilIcon } from './Icons';
 import { ProductivityChart } from './ProductivityChart';
 import { RateDayModal } from './RateDayModal';
 import type { ProductivityPeriod } from '@/types';
+import { showErrorToast, showProgressSavedToast } from '@/utils/toast';
 import './StatisticsModal.css';
 
 interface StatisticsModalProps {
@@ -12,20 +14,49 @@ interface StatisticsModalProps {
   months: { year: number; month: number; label: string }[];
   selectedYear: number;
   selectedMonth: number;
+  weekOffset: number;
   stats: import('@/types').ProductivityStats | null;
+  todayRatedScore: number | null;
   rateOpen: boolean;
   onClose: () => void;
   onPeriodChange: (p: ProductivityPeriod) => void;
   onMonthChange: (year: number, month: number) => void;
+  onWeekOffsetChange: (offset: number) => void;
   onRefresh: () => void;
   onOpenRate: () => void;
   onCloseRate: () => void;
-  onSaveScore: (score: number) => Promise<void>;
+  onSaveScore: (score: number, edit?: boolean) => Promise<void>;
+}
+
+const MAX_WEEK_OFFSET = 12;
+
+const MONTH_GENITIVE_RU = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+];
+
+/** Парсит ISO дату YYYY-MM-DD как локальную дату (без TZ-сюрпризов). */
+function parseISODate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** «21 – 27 мая» либо «28 апр – 4 мая» если разные месяцы. */
+function formatWeekLabel(fromISO: string, toISO: string): string {
+  const from = parseISODate(fromISO);
+  const to = parseISODate(toISO);
+  const fromDay = from.getDate();
+  const toDay = to.getDate();
+  const fromMonth = MONTH_GENITIVE_RU[from.getMonth()];
+  const toMonth = MONTH_GENITIVE_RU[to.getMonth()];
+  if (from.getMonth() === to.getMonth()) {
+    return `${fromDay} – ${toDay} ${toMonth}`;
+  }
+  return `${fromDay} ${fromMonth} – ${toDay} ${toMonth}`;
 }
 
 const PERIODS: { id: ProductivityPeriod; label: string }[] = [
   { id: 'week', label: 'Неделя' },
-  { id: 'two_weeks', label: '2 недели' },
   { id: 'month', label: 'Месяц' },
 ];
 
@@ -36,33 +67,115 @@ export function StatisticsModal({
   months,
   selectedYear,
   selectedMonth,
+  weekOffset,
   stats,
+  todayRatedScore,
   rateOpen,
   onClose,
   onPeriodChange,
   onMonthChange,
+  onWeekOffsetChange,
   onRefresh,
   onOpenRate,
   onCloseRate,
   onSaveScore,
 }: StatisticsModalProps) {
   const [saving, setSaving] = useState(false);
+  const [rateEditMode, setRateEditMode] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     void onRefresh();
-  }, [open, period, selectedYear, selectedMonth]);
+  }, [open, period, selectedYear, selectedMonth, weekOffset]);
+
+  // Индекс выбранного месяца в списке (months обычно отсортирован свежие → старые).
+  const monthIndex = useMemo(
+    () => months.findIndex((m) => m.year === selectedYear && m.month === selectedMonth),
+    [months, selectedYear, selectedMonth],
+  );
+
+  const currentLabel = monthIndex >= 0
+    ? months[monthIndex].label
+    : new Date(selectedYear, selectedMonth - 1, 1).toLocaleString('ru-RU', {
+        month: 'long',
+        year: 'numeric',
+      });
+
+  const canPrev = monthIndex >= 0 && monthIndex < months.length - 1;
+  const canNext = monthIndex > 0;
+
+  const goPrev = () => {
+    if (!canPrev) return;
+    const next = months[monthIndex + 1];
+    onMonthChange(next.year, next.month);
+  };
+  const goNext = () => {
+    if (!canNext) return;
+    const next = months[monthIndex - 1];
+    onMonthChange(next.year, next.month);
+  };
+
+  // Лейбл текущей недели — вычисляем из stats.from/to (актуальная неделя из бэкенда).
+  // Пока данных нет — fallback на «Эта неделя» / «N недель назад».
+  const weekLabel = useMemo(() => {
+    if (stats && stats.from && stats.to) {
+      return formatWeekLabel(stats.from, stats.to);
+    }
+    if (weekOffset === 0) return 'Эта неделя';
+    return `${weekOffset} ${weekOffset === 1 ? 'неделя' : 'недели'} назад`;
+  }, [stats, weekOffset]);
+
+  const canWeekPrev = weekOffset < MAX_WEEK_OFFSET;
+  const canWeekNext = weekOffset > 0;
+
+  const goWeekPrev = () => {
+    if (!canWeekPrev) return;
+    onWeekOffsetChange(weekOffset + 1);
+  };
+  const goWeekNext = () => {
+    if (!canWeekNext) return;
+    onWeekOffsetChange(weekOffset - 1);
+  };
 
   if (!open) return null;
 
-  const handlePeriod = (p: ProductivityPeriod) => {
-    onPeriodChange(p);
+  const ratedScore = todayRatedScore ?? stats?.today_score ?? null;
+  const isRatedToday = ratedScore != null;
+
+  const handleOpenRate = () => {
+    setRateEditMode(false);
+    onOpenRate();
   };
 
-  const handleSave = async (score: number) => {
+  const handleRateClick = () => {
+    if (isRatedToday) {
+      showProgressSavedToast();
+      return;
+    }
+    handleOpenRate();
+  };
+
+  const handleEditClick = () => {
+    setRateEditMode(true);
+    onOpenRate();
+  };
+
+  const handleCloseRate = () => {
+    setRateEditMode(false);
+    onCloseRate();
+  };
+
+  const handleSave = async (score: number, edit = false) => {
     setSaving(true);
     try {
-      await onSaveScore(score);
+      await onSaveScore(score, { edit: edit || rateEditMode });
+      setRateEditMode(false);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        showErrorToast(err.message);
+      } else {
+        showErrorToast('Не удалось сохранить оценку');
+      }
     } finally {
       setSaving(false);
     }
@@ -71,11 +184,13 @@ export function StatisticsModal({
   return (
     <>
       <div className="stats-modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-        <button type="button" className="stats-modal__backdrop" onClick={onClose} aria-label="Закрыть" />
-        <div className="stats-modal__sheet">
+        <button type="button" className="stats-modal__backdrop glass-backdrop" onClick={onClose} aria-label="Закрыть" />
+        <div className="stats-modal__sheet glass-modal-sheet glass-sheet-in">
+          <span className="glass-edge" aria-hidden />
+          <div className="glass-sheet-content">
           <div className="stats-modal__header">
-            <h2 id="stats-title">Продуктивность</h2>
-            <button type="button" className="stats-modal__close" onClick={onClose} aria-label="Закрыть">
+            <h2 id="stats-title" className="glass-title">Продуктивность</h2>
+            <button type="button" className="stats-modal__close glass-pill" onClick={onClose} aria-label="Закрыть">
               <CloseIcon />
             </button>
           </div>
@@ -87,8 +202,8 @@ export function StatisticsModal({
                 type="button"
                 role="tab"
                 aria-selected={period === p.id}
-                className={`stats-modal__segment ${period === p.id ? 'stats-modal__segment--active accent-gradient' : ''}`}
-                onClick={() => handlePeriod(p.id)}
+                className={`stats-modal__segment glass-segment ${period === p.id ? 'glass-segment--active accent-gradient' : ''}`}
+                onClick={() => onPeriodChange(p.id)}
               >
                 {p.label}
               </button>
@@ -96,49 +211,95 @@ export function StatisticsModal({
           </div>
 
           {period === 'month' && months.length > 0 && (
-            <select
-              className="stats-modal__select"
-              value={`${selectedYear}-${selectedMonth}`}
-              onChange={(e) => {
-                const [y, m] = e.target.value.split('-').map(Number);
-                onMonthChange(y, m);
-              }}
-            >
-              {months.map((mo) => (
-                <option key={`${mo.year}-${mo.month}`} value={`${mo.year}-${mo.month}`}>
-                  {mo.label}
-                </option>
-              ))}
-            </select>
+            <div className="stats-modal__month-picker" role="group" aria-label="Выбор месяца">
+              <button
+                type="button"
+                className="stats-modal__month-btn glass-pill"
+                onClick={goPrev}
+                disabled={!canPrev}
+                aria-label="Предыдущий месяц"
+              >
+                <ChevronLeftIcon />
+              </button>
+              <span className="stats-modal__month-label">{currentLabel}</span>
+              <button
+                type="button"
+                className="stats-modal__month-btn glass-pill"
+                onClick={goNext}
+                disabled={!canNext}
+                aria-label="Следующий месяц"
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
           )}
 
-          <div className="stats-modal__chart">
+          {period === 'week' && (
+            <div className="stats-modal__month-picker" role="group" aria-label="Выбор недели">
+              <button
+                type="button"
+                className="stats-modal__month-btn glass-pill"
+                onClick={goWeekPrev}
+                disabled={!canWeekPrev}
+                aria-label="Предыдущая неделя"
+              >
+                <ChevronLeftIcon />
+              </button>
+              <span className="stats-modal__month-label">{weekLabel}</span>
+              <button
+                type="button"
+                className="stats-modal__month-btn glass-pill"
+                onClick={goWeekNext}
+                disabled={!canWeekNext}
+                aria-label="Следующая неделя"
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          )}
+
+          <div className="stats-modal__chart glass-inset">
             {loading || !stats ? (
               <p className="stats-modal__loading">Загрузка графика…</p>
             ) : (
-              <ProductivityChart points={stats.points} />
+              <ProductivityChart points={stats.points} period={period} />
             )}
           </div>
 
-          <button
-            type="button"
-            className="stats-modal__rate-btn accent-gradient"
-            onClick={onOpenRate}
-            disabled={stats?.today_score != null}
-          >
-            {stats?.today_score != null
-              ? `Сегодня оценено: ${stats.today_score}/10`
-              : 'Оценить сегодняшний день'}
-          </button>
+          <div className="stats-modal__rate-row">
+            <button
+              type="button"
+              className={`stats-modal__rate-btn glass-cta accent-gradient ${isRatedToday ? 'stats-modal__rate-btn--pressed' : ''}`}
+              onClick={handleRateClick}
+              aria-disabled={isRatedToday}
+            >
+              {isRatedToday
+                ? `Сегодня оценено: ${ratedScore}/10`
+                : 'Оценить сегодняшний день'}
+            </button>
+            {isRatedToday && (
+              <button
+                type="button"
+                className="stats-modal__edit-btn"
+                onClick={handleEditClick}
+                aria-label="Изменить оценку за сегодня"
+              >
+                <span className="stats-modal__edit-glass" aria-hidden />
+                <PencilIcon size={14} />
+              </button>
+            )}
+          </div>
+          </div>
         </div>
       </div>
 
       <RateDayModal
         open={rateOpen}
-        initialScore={stats?.today_score ?? undefined}
-        alreadyRated={stats?.today_score != null}
+        initialScore={ratedScore ?? undefined}
+        alreadyRated={isRatedToday}
         saving={saving}
-        onClose={onCloseRate}
+        editMode={rateEditMode}
+        onClose={handleCloseRate}
         onSave={handleSave}
       />
     </>

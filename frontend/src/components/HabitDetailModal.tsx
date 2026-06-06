@@ -78,11 +78,13 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
 
   return (
     <div className="habit-detail" role="dialog" aria-modal="true" aria-labelledby="habit-detail-title">
-      <button type="button" className="habit-detail__backdrop" onClick={onClose} aria-label="Закрыть" />
-      <div className="habit-detail__sheet">
+      <button type="button" className="habit-detail__backdrop glass-backdrop" onClick={onClose} aria-label="Закрыть" />
+      <div className="habit-detail__sheet glass-modal-sheet glass-sheet-in">
+        <span className="glass-edge" aria-hidden />
+        <div className="glass-sheet-content">
         <div className="habit-detail__header">
-          <h2 id="habit-detail-title">Привычка</h2>
-          <button type="button" className="habit-detail__close" onClick={onClose} aria-label="Закрыть">
+          <h2 id="habit-detail-title" className="glass-title">Привычка</h2>
+          <button type="button" className="habit-detail__close glass-pill" onClick={onClose} aria-label="Закрыть">
             <CloseIcon />
           </button>
         </div>
@@ -94,7 +96,7 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
             <label className="habit-detail__label">
               Название
               <input
-                className="habit-detail__input"
+                className="habit-detail__input glass-inset glass-inset--field"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={120}
@@ -105,7 +107,7 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
             <label className="habit-detail__label">
               Описание
               <textarea
-                className="habit-detail__textarea"
+                className="habit-detail__textarea glass-inset glass-inset--field"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Зачем эта привычка, как выполнять…"
@@ -121,7 +123,7 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
               <span>Жизни: {habit.lives}/2</span>
             </div>
 
-            <button type="submit" className="habit-detail__save accent-gradient" disabled={saving || !title.trim()}>
+            <button type="submit" className="habit-detail__save glass-cta accent-gradient" disabled={saving || !title.trim()}>
               {saving ? 'Сохранение…' : 'Сохранить'}
             </button>
 
@@ -135,6 +137,7 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );

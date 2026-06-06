@@ -1,0 +1,241 @@
+/* ============================================================
+ * Glassmorphism — единый стиль «окон» (карточки + модалки + вкладки).
+ * Cosmos-переопределения — в themes.css.
+ * ============================================================ */
+
+:root {
+  --glass-bg: rgba(18, 20, 44, 0.42);
+  --glass-bg-inset: rgba(0, 0, 0, 0.28);
+  --glass-bg-field: rgba(0, 0, 0, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-soft: rgba(255, 255, 255, 0.08);
+  --glass-radius: 22px;
+  --glass-radius-inset: 14px;
+}
+
+/* ---------- Базовая стеклянная поверхность (как карточка привычки) ---------- */
+.glass-surface,
+.glass-modal-sheet {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.15),
+    0 14px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-surface {
+  border-radius: var(--glass-radius);
+}
+
+/* ---------- Анимация появления (карточки) ---------- */
+@keyframes glassAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.glass-appear {
+  animation: glassAppear 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---------- Анимация для нижних sheet-модалок ---------- */
+@keyframes glassSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.glass-sheet-in {
+  animation: glassSheetIn 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+/* ---------- Верхний блик стекла (как у карточки привычки) ---------- */
+.glass-edge {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 25%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0.45) 75%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ---------- Затемнённый стеклянный backdrop ---------- */
+.glass-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 0, 18, 0.52);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- Sheet — модалка снизу (тот же стекло, скругление сверху) ---------- */
+.glass-modal-sheet {
+  border-bottom: none;
+  border-radius: var(--glass-radius) var(--glass-radius) 0 0;
+  box-shadow:
+    0 -4px 6px rgba(0, 0, 0, 0.12),
+    0 -14px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.glass-modal-sheet > .glass-sheet-content {
+  position: relative;
+  z-index: 3;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 20px 20px calc(24px + var(--safe-bottom));
+}
+
+/* ---------- Вложенные панели внутри стекла ---------- */
+.glass-inset {
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.glass-inset--field {
+  background: var(--glass-bg-field);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+  outline: none;
+  color: rgba(255, 255, 255, 0.95);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.glass-inset--field::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.glass-inset--field:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.glass-inset--interactive {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.glass-inset--interactive:hover:not(:disabled),
+.glass-inset--interactive:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.glass-inset--interactive:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Сегменты / вкладки ---------- */
+.glass-segment {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.glass-segment--active {
+  color: #1a1000;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Округлая стеклянная кнопка-«пилюля» / иконка ---------- */
+.glass-pill {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.glass-pill:hover:not(:disabled),
+.glass-pill:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.glass-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Заголовки модалок / экранов ---------- */
+.glass-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.glass-subtitle {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 13px;
+}
+
+/* ---------- CTA в стиле прогресс-бара карточки ---------- */
+.glass-cta {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--glass-radius-inset);
+  font-weight: 600;
+  font-size: 16px;
+  color: #1a1000;
+  letter-spacing: -0.01em;
+}
+
+.glass-cta:disabled {
+  opacity: 0.5;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-appear,
+  .glass-sheet-in {
+    animation: none;
+  }
+}

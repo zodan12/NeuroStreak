@@ -1,0 +1,119 @@
+/* Cosmos-фон: PNG-сцена на весь экран + планета (mobile-first) */
+
+.cosmos-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* Fallback = тёмный космос слева на PNG, чтобы не просвечивал body */
+  background: #090818;
+}
+
+.cosmos-scene__canvas {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 42%;
+  animation: cosmosSceneDrift 58s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Картинка целиком закрывает viewport — левая тёмная половина PNG = фон экрана */
+.cosmos-scene__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Центр PNG (левая грань диска) = центр экрана по горизонтали */
+  object-position: 50% 38%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cosmos-scene__glow {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: min(92vw, 520px);
+  height: min(92vw, 520px);
+  transform: translate(-8%, 0);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 88% 82% at 42% 48%,
+    rgba(167, 139, 250, 0.34) 0%,
+    rgba(124, 58, 237, 0.18) 34%,
+    rgba(91, 33, 182, 0.08) 56%,
+    rgba(26, 21, 56, 0.03) 72%,
+    transparent 88%
+  );
+  filter: blur(28px);
+  animation: cosmosGlowPulse 58s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cosmosSceneDrift {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(4px, 7px) rotate(0.2deg);
+  }
+  66% {
+    transform: translate(8px, 12px) rotate(0deg);
+  }
+}
+
+@keyframes cosmosGlowPulse {
+  0%, 100% {
+    opacity: 0.82;
+    transform: translate(-8%, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-8%, 0) scale(1.04);
+  }
+}
+
+/* Desktop — планета чуть правее, картинка по-прежнему на весь экран */
+@media (min-width: 480px) {
+  .cosmos-scene__image {
+    object-position: 58% 36%;
+  }
+
+  .cosmos-scene__glow {
+    left: auto;
+    right: 8%;
+    top: 8%;
+    width: 720px;
+    height: 720px;
+    transform: none;
+    background: radial-gradient(
+      ellipse 68% 68% at 58% 40%,
+      rgba(167, 139, 250, 0.36) 0%,
+      rgba(124, 58, 237, 0.2) 32%,
+      rgba(91, 33, 182, 0.1) 52%,
+      rgba(26, 21, 56, 0.04) 68%,
+      transparent 82%
+    );
+  }
+
+  @keyframes cosmosGlowPulse {
+    0%, 100% {
+      opacity: 0.82;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-scene__canvas,
+  .cosmos-scene__glow {
+    animation: none;
+  }
+}

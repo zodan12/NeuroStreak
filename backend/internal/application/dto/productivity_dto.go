@@ -25,13 +25,14 @@ type MonthOption struct {
 
 // ProductivityStatsResponse — данные для графика.
 type ProductivityStatsResponse struct {
-	Period     ProductivityPeriod `json:"period"`
-	Year       int                `json:"year,omitempty"`
-	Month      int                `json:"month,omitempty"`
-	From       string             `json:"from"`
-	To         string             `json:"to"`
-	Today      string             `json:"today"`
-	TodayScore *int               `json:"today_score,omitempty"`
+	Period     ProductivityPeriod  `json:"period"`
+	Year       int                 `json:"year,omitempty"`
+	Month      int                 `json:"month,omitempty"`
+	WeekOffset int                 `json:"week_offset"`
+	From       string              `json:"from"`
+	To         string              `json:"to"`
+	Today      string              `json:"today"`
+	TodayScore *int                `json:"today_score,omitempty"`
 	Points     []ProductivityPoint `json:"points"`
 }
 

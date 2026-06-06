@@ -1,60 +1,68 @@
 .chart-wrap {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   padding: 4px 0;
 }
 
 .chart-svg {
   width: 100%;
-  min-width: 280px;
+  max-width: 100%;
   height: auto;
   display: block;
 }
 
 .chart-grid {
-  stroke: #2a2a2a;
-  stroke-width: 1;
+  stroke: rgba(255, 255, 255, 0.045);
+  stroke-width: 0.35;
+  shape-rendering: crispEdges;
 }
 
-.chart-y-label {
-  fill: #6b7280;
-  font-size: 8px;
+.chart-grid--major {
+  stroke: rgba(0, 232, 176, 0.12);
 }
 
 .chart-y-num {
-  fill: #9ca3af;
-  font-size: 7px;
+  fill: rgba(0, 212, 255, 0.48);
+  font-size: 6.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-x-label {
-  fill: #6b7280;
-  font-size: 9px;
+  fill: rgba(255, 255, 255, 0.35);
+  font-size: 7px;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Линия — на 50% толще, округлые стыки, градиент как у прогресс-бара */
 .chart-line {
   stroke: url(#chartLineGrad);
-  stroke-width: 2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+  opacity: 0.95;
+}
+
+.chart-line--underglow {
+  stroke: url(#chartLineGrad);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
 }
 
 .chart-dot {
-  fill: #ffb800;
-  stroke: #ff9500;
-  stroke-width: 1;
+  stroke: none;
+  opacity: 0.92;
 }
 
 .chart-dot--today {
-  fill: #ffe08a;
-  stroke: #ff9500;
-  stroke-width: 2;
-  filter: drop-shadow(0 0 6px rgba(255, 149, 0, 0.65));
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.6;
+  filter: drop-shadow(0 0 5px rgba(0, 232, 176, 0.75));
 }
 
 .chart-empty {
   text-align: center;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.52);
   font-size: 14px;
   padding: 40px 0;
 }

@@ -41,18 +41,23 @@ func (uc *SendEveningCheckInUseCase) Execute() error {
 			loc = time.UTC
 		}
 		userNow := now.In(loc)
-		if userNow.Hour() != 20 {
+		if userNow.Hour() != 20 || userNow.Minute() != 0 {
 			continue
 		}
 		for _, h := range hs {
-			// Build callback data to identify habit
+			open, err := uc.habits.HasOpenPendingCheckin(h.ID(), now)
+			if err != nil {
+				pkglog.L.Errorf("failed to check pending checkin for habit %s: %v", h.ID(), err)
+				continue
+			}
+			if open {
+				continue
+			}
 			cb := fmt.Sprintf("checkin:%s", string(h.ID()))
 			msg := fmt.Sprintf("Выполнил ли ты сегодня привычку: %s?", h.Title())
 			if err := uc.notifier.SendEveningCheckIn(user.TelegramID(), msg, cb); err != nil {
 				pkglog.L.Errorf("failed to send evening checkin to %d: %v", user.TelegramID(), err)
 			}
-			// Создаём запись pending checkin с dueAt = now + 12 часов
-			// Если пользователь не ответит до этого времени — жизнь сгорит
 			dueAt := now.Add(12 * time.Hour)
 			if err := uc.habits.CreatePendingCheckin(h.ID(), user.ID(), dueAt); err != nil {
 				pkglog.L.Errorf("failed to create pending checkin for habit %s: %v", h.ID(), err)

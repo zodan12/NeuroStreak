@@ -13,22 +13,35 @@ export function BottomNav({ onAdd, onStats }: BottomNavProps) {
         <div className="bottom-nav__spacer" />
 
         <div className="bottom-nav__add-wrap">
-          <button type="button" className="bottom-nav__add" onClick={onAdd} aria-label="Добавить привычку">
-            <span className="bottom-nav__add-lava" aria-hidden>
-              <span className="lava-blob lava-blob--1" />
-              <span className="lava-blob lava-blob--2" />
-              <span className="lava-blob lava-blob--3" />
-              <span className="lava-blob lava-blob--4" />
-            </span>
-            <PlusIcon />
+          <button
+            type="button"
+            className="bottom-nav__add"
+            onClick={onAdd}
+            aria-label="Добавить привычку"
+          >
+            <span className="bottom-nav__add-ring" aria-hidden />
+            <span className="bottom-nav__add-glass" aria-hidden />
+            <PlusIcon size={24} />
           </button>
         </div>
 
-        <button type="button" className="bottom-nav__secondary" aria-label="Календарь" disabled>
-          <CalendarIcon />
+        <button
+          type="button"
+          className="bottom-nav__secondary"
+          aria-label="Календарь"
+          disabled
+        >
+          <span className="bottom-nav__secondary-glass" aria-hidden />
+          <CalendarIcon size={20} />
         </button>
-        <button type="button" className="bottom-nav__secondary" onClick={onStats} aria-label="Статистика">
-          <ChartIcon />
+        <button
+          type="button"
+          className="bottom-nav__secondary"
+          onClick={onStats}
+          aria-label="Статистика"
+        >
+          <span className="bottom-nav__secondary-glass" aria-hidden />
+          <ChartIcon size={20} />
         </button>
       </div>
     </nav>

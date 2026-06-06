@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 12px;
   pointer-events: auto;
   position: relative;
   min-height: 64px;
@@ -28,144 +28,133 @@
   transform: translateX(-50%);
   bottom: calc(16px + var(--safe-bottom));
   z-index: 21;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  animation: lava-edge-glow 5.5s ease-in-out infinite;
+  width: 58px;
+  height: 58px;
 }
 
+/* ---------- FAB «+» — премиальное стекло ---------- */
 .bottom-nav__add {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #2a1000;
   border: none;
+  background: transparent;
   flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.bottom-nav__add-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.55),
+  pointer-events: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bottom-nav__add-glass {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: background 0.2s ease;
 }
 
 .bottom-nav__add > svg {
   position: relative;
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
-}
-
-.bottom-nav__add-lava {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  z-index: 1;
-  pointer-events: none;
-  animation: lava-hue-shift 14s ease-in-out infinite;
-  background: radial-gradient(circle at 40% 35%, rgba(255, 120, 20, 0.35) 0%, transparent 55%);
-}
-
-.bottom-nav__add-lava::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 160%;
-  height: 160%;
-  margin-left: -80%;
-  margin-top: -80%;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    #ff9500 0%,
-    #ffb800 14%,
-    #ff7a00 28%,
-    #ff9500 42%,
-    #ff6b00 56%,
-    #ffb800 72%,
-    #ff9500 88%,
-    #ff7a00 100%
-  );
-  animation: lava-spin 18s linear infinite;
-  opacity: 0.78;
-}
-
-.lava-blob {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  filter: blur(7px);
-  will-change: transform;
-}
-
-.lava-blob--1 {
-  width: 64%;
-  height: 64%;
-  left: 2%;
-  top: 6%;
-  background: radial-gradient(circle, #ffb800 0%, #ff9500 35%, #ff6b00 65%, transparent 78%);
-  animation: lava-drift-1 9s ease-in-out infinite;
-}
-
-.lava-blob--2 {
-  width: 60%;
-  height: 60%;
-  right: 0;
-  bottom: 4%;
-  background: radial-gradient(circle, #ff9500 0%, #ff7a00 40%, #e85a00 70%, transparent 80%);
-  animation: lava-drift-2 11s ease-in-out infinite;
-}
-
-.lava-blob--3 {
-  width: 54%;
-  height: 54%;
-  left: 22%;
-  bottom: 10%;
-  background: radial-gradient(circle, #ffe08a 0%, #ff9500 45%, #ff6b00 70%, transparent 76%);
-  animation: lava-drift-3 7.5s ease-in-out infinite;
-}
-
-.lava-blob--4 {
-  width: 48%;
-  height: 48%;
-  left: 38%;
-  top: 28%;
-  background: radial-gradient(circle, #ff7a00 0%, #ff9500 55%, transparent 72%);
-  animation: lava-drift-2 13s ease-in-out infinite reverse;
-  opacity: 0.9;
-}
-
-.bottom-nav__add::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
   z-index: 2;
   pointer-events: none;
-  animation: lava-glow-inner 5s ease-in-out infinite;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
+.bottom-nav__add:hover .bottom-nav__add-ring {
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 14px 36px rgba(0, 0, 0, 0.6),
+}
+
+.bottom-nav__add:hover .bottom-nav__add-glass {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.bottom-nav__add:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Вторичные кнопки — то же стекло, компактнее ---------- */
 .bottom-nav__secondary {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  background: var(--nav-bg);
-  border: 1px solid var(--card-border);
+  border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
-  backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.72);
   position: relative;
   z-index: 22;
   flex-shrink: 0;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.bottom-nav__secondary-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.3),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.bottom-nav__secondary > svg {
+  position: relative;
+  z-index: 1;
+  opacity: 0.88;
+  transition: opacity 0.18s ease;
+}
+
+.bottom-nav__secondary:not(:disabled):hover {
+  color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.bottom-nav__secondary:not(:disabled):hover .bottom-nav__secondary-glass {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bottom-nav__secondary:not(:disabled):hover > svg {
+  opacity: 1;
+}
+
+.bottom-nav__secondary:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .bottom-nav__secondary:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }

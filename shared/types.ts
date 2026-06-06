@@ -61,6 +61,7 @@ export interface ProductivityStats {
   period: ProductivityPeriod;
   year?: number;
   month?: number;
+  week_offset?: number;
   from: string;
   to: string;
   today: string;
