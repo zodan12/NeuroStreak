@@ -25,7 +25,8 @@ type HabitResponse struct {
 
 // CreateHabitRequest — тело запроса на создание привычки.
 type CreateHabitRequest struct {
-	Title string `json:"title"`
+	Title     string `json:"title"`
+	TotalDays int    `json:"total_days"`
 }
 
 // UpdateHabitRequest — тело запроса на обновление привычки.

@@ -116,7 +116,7 @@ start: docker-up db-migrate
 	@echo "     go run main.go"
 
 run:
-	@echo "🚀 Starting Habit Bot..."
+	@echo "🚀 Starting Lumora..."
 	go run main.go
 
 down: docker-down

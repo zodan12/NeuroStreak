@@ -1,6 +1,6 @@
 import { PlanetsBackground } from './PlanetsBackground';
 
-/** Декоративный фон Cosmos — планета + градиент. */
+/** Декоративный фон Lumora — движущиеся орбы. */
 export function ThemeBackground() {
   return <PlanetsBackground />;
 }

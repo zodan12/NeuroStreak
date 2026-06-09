@@ -8,7 +8,11 @@ import (
 	"v2/internal/domain/valueobject"
 )
 
-const habitTotalDays = 66
+const (
+	defaultHabitTotalDays = 66
+	minHabitTotalDays     = 1
+	maxHabitTotalDays     = 365
+)
 
 func habitToResponse(h *entity.Habit, now time.Time) dto.HabitResponse {
 	h.RestoreLives(now)
@@ -16,16 +20,20 @@ func habitToResponse(h *entity.Habit, now time.Time) dto.HabitResponse {
 	if h.Lives().Count <= 0 {
 		days = 0
 	}
-	progress := valueobject.NewProgress(days, habitTotalDays)
+	totalDays := h.TotalDays()
+	if totalDays <= 0 {
+		totalDays = defaultHabitTotalDays
+	}
+	progress := valueobject.NewProgress(days, totalDays)
 	return dto.HabitResponse{
 		ID:          string(h.ID()),
 		Title:       h.Title(),
 		Description: h.Description(),
 		Lives:       h.Lives().Count,
-		DaysPassed: days,
-		TotalDays:  habitTotalDays,
-		Percent:    progress.Percent(),
-		Archived:   h.IsArchived(),
+		DaysPassed:  days,
+		TotalDays:   totalDays,
+		Percent:     progress.Percent(),
+		Archived:    h.IsArchived(),
 	}
 }
 

@@ -6,7 +6,7 @@
 [data-theme='cosmos'] body,
 [data-theme='cosmos'] html,
 [data-theme='cosmos'] #root {
-  background: #090818;
+  background: #000000;
 }
 
 /* --- Карточки привычек + все модалки --- */
@@ -79,7 +79,7 @@
 /* --- Уведомления (единый мягкий стиль) --- */
 .toast-notice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   max-width: min(340px, calc(100vw - 32px));
   padding: 14px 16px;
@@ -105,7 +105,30 @@
   transform: translateY(0) scale(1);
 }
 
-/* Иконка — яркость как у числа оценки (accent gold) */
+/* Предупреждение — accent gold (как число оценки) */
+.toast-notice__icon-wrap--warn {
+  background: rgba(255, 149, 0, 0.14);
+  border: 1px solid rgba(255, 184, 0, 0.32);
+  color: #ffc233;
+  filter: drop-shadow(0 1px 5px rgba(255, 149, 0, 0.38));
+}
+
+/* Успех — мягкий mint/teal палитры прогресс-бара */
+.toast-notice__icon-wrap--success {
+  background: rgba(0, 232, 176, 0.12);
+  border: 1px solid rgba(80, 232, 168, 0.3);
+  color: #62e8b8;
+  filter: drop-shadow(0 1px 5px rgba(0, 200, 160, 0.32));
+}
+
+/* Ошибка — мягкий coral */
+.toast-notice__icon-wrap--error {
+  background: rgba(255, 96, 96, 0.12);
+  border: 1px solid rgba(255, 120, 120, 0.28);
+  color: #ff8a8a;
+  filter: drop-shadow(0 1px 5px rgba(255, 80, 80, 0.28));
+}
+
 .toast-notice__icon-wrap {
   flex-shrink: 0;
   width: 34px;
@@ -114,10 +137,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 149, 0, 0.14);
-  border: 1px solid rgba(255, 184, 0, 0.32);
-  color: #ffc233;
-  filter: drop-shadow(0 1px 5px rgba(255, 149, 0, 0.38));
 }
 
 .toast-notice__icon {
@@ -130,5 +149,6 @@
 }
 
 .toast-notice__text {
-  padding-top: 2px;
+  flex: 1;
+  min-width: 0;
 }

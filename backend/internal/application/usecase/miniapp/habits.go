@@ -66,10 +66,18 @@ func (s *HabitsService) Get(telegramID int64, habitID string) (dto.HabitResponse
 	return habitToResponse(habit, time.Now().UTC()), nil
 }
 
-func (s *HabitsService) Create(telegramID int64, title string) (dto.HabitResponse, error) {
-	title = strings.TrimSpace(title)
+func (s *HabitsService) Create(telegramID int64, req dto.CreateHabitRequest) (dto.HabitResponse, error) {
+	title := strings.TrimSpace(req.Title)
 	if title == "" {
 		return dto.HabitResponse{}, pkger.NewValidation("title is required")
+	}
+
+	totalDays := req.TotalDays
+	if totalDays == 0 {
+		totalDays = defaultHabitTotalDays
+	}
+	if totalDays < minHabitTotalDays || totalDays > maxHabitTotalDays {
+		return dto.HabitResponse{}, pkger.NewValidation("total_days must be between 1 and 365")
 	}
 
 	user, err := s.resolveUser(telegramID)
@@ -86,7 +94,7 @@ func (s *HabitsService) Create(telegramID int64, title string) (dto.HabitRespons
 	}
 
 	now := time.Now().UTC()
-	habit, err := entity.NewHabit(user.ID(), title, now)
+	habit, err := entity.NewHabit(user.ID(), title, totalDays, now)
 	if err != nil {
 		return dto.HabitResponse{}, err
 	}
@@ -138,14 +146,5 @@ func (s *HabitsService) Delete(telegramID int64, habitID string) error {
 	if err != nil {
 		return err
 	}
-
-	habit, err := s.habits.GetByID(valueobject.HabitID(habitID))
-	if err != nil {
-		return err
-	}
-	if habit.UserID() != user.ID() {
-		return pkger.NewNotFound("habit not found")
-	}
-
 	return s.habits.Delete(valueobject.HabitID(habitID), user.ID())
 }

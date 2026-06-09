@@ -1,22 +1,15 @@
 import './PlanetsBackground.css';
 
-const PLANET_SCENE = '/planets/aurora-violet-scene.png';
-
-/** Cosmos-фон: PNG-сцена на весь экран, планета с левым краем у центра (mobile). */
+/** Фон Lumora: движущиеся цветные орбы на глубоком тёмном фоне. */
 export function PlanetsBackground() {
   return (
-    <div className="cosmos-scene" aria-hidden>
-      <div className="cosmos-scene__canvas">
-        <img
-          className="cosmos-scene__image"
-          src={PLANET_SCENE}
-          alt=""
-          draggable={false}
-          decoding="async"
-          fetchPriority="low"
-        />
-        <span className="cosmos-scene__glow" />
-      </div>
+    <div className="orbs-scene" aria-hidden>
+      <div className="orb orb--1" />
+      <div className="orb orb--2" />
+      <div className="orb orb--3" />
+      <div className="orb orb--4" />
+      <div className="orb orb--5" />
+      <div className="orb orb--6" />
     </div>
   );
 }

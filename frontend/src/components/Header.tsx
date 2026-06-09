@@ -9,7 +9,10 @@ interface HeaderProps {
 export function Header({ displayName, initials, photoUrl }: HeaderProps) {
   return (
     <header className="header">
-      <h1 className="header__title">NeuroStreak</h1>
+      <div className="header__brand">
+        <h1 className="header__title">Lumora</h1>
+        <p className="header__tagline">created for You</p>
+      </div>
 
       <button type="button" className="header__avatar" aria-label={displayName}>
         {photoUrl ? (

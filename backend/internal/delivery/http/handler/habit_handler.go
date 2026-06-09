@@ -67,7 +67,7 @@ func (h *HabitHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	habit, err := h.habits.Create(tg.ID, req.Title)
+	habit, err := h.habits.Create(tg.ID, req)
 	if err != nil {
 		writeError(w, err)
 		return

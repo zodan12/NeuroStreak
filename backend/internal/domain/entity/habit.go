@@ -12,6 +12,7 @@ type Habit struct {
 	userID             int64
 	title              string
 	description        string
+	totalDays          int
 	createdAt          time.Time
 	archived           bool
 	lives              valueobject.Lives
@@ -21,7 +22,10 @@ type Habit struct {
 }
 
 // NewHabit создаёт новую привычку с двумя жизнями по умолчанию.
-func NewHabit(userID int64, title string, now time.Time) (*Habit, error) {
+func NewHabit(userID int64, title string, totalDays int, now time.Time) (*Habit, error) {
+	if totalDays <= 0 {
+		totalDays = 66
+	}
 	lid, err := valueobject.NewLives(2, now.UTC())
 	if err != nil {
 		return nil, err
@@ -30,6 +34,7 @@ func NewHabit(userID int64, title string, now time.Time) (*Habit, error) {
 		id:        valueobject.NewHabitID(),
 		userID:    userID,
 		title:     title,
+		totalDays: totalDays,
 		createdAt: now.UTC(),
 		archived:  false,
 		lives:     lid,
@@ -57,6 +62,11 @@ func (h *Habit) Title() string {
 // Description возвращает описание привычки.
 func (h *Habit) Description() string {
 	return h.description
+}
+
+// TotalDays возвращает целевую длительность привычки в днях.
+func (h *Habit) TotalDays() int {
+	return h.totalDays
 }
 
 // CreatedAt возвращает время создания привычки (UTC).
@@ -136,17 +146,22 @@ func RehydrateHabit(
 	id valueobject.HabitID,
 	userID int64,
 	title, description string,
+	totalDays int,
 	createdAt time.Time,
 	archived bool,
 	lives valueobject.Lives,
 	lastCompletion *time.Time,
 	history []time.Time,
 ) *Habit {
+	if totalDays <= 0 {
+		totalDays = 66
+	}
 	h := &Habit{
 		id:          id,
 		userID:      userID,
 		title:       title,
 		description: description,
+		totalDays:   totalDays,
 		createdAt:   createdAt.UTC(),
 		archived:    archived,
 		lives:       lives,
@@ -191,8 +206,12 @@ func (h *Habit) DaysPassed(now time.Time) int {
 	if days < 0 {
 		days = 0
 	}
-	if days > 66 {
-		days = 66
+	maxDays := h.totalDays
+	if maxDays <= 0 {
+		maxDays = 66
+	}
+	if days > maxDays {
+		days = maxDays
 	}
 	return days
 }

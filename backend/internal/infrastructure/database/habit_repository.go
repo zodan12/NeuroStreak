@@ -21,9 +21,9 @@ func NewPostgresHabitRepository(db *sql.DB) *PostgresHabitRepository {
 
 func (r *PostgresHabitRepository) Create(h *entity.Habit) error {
 	_, err := r.db.Exec(
-		`INSERT INTO habits (id, user_id, title, description, created_at, archived, lives, last_update_date, last_completion_date)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-		string(h.ID()), h.UserID(), h.Title(), h.Description(), h.CreatedAt(), h.IsArchived(),
+		`INSERT INTO habits (id, user_id, title, description, total_days, created_at, archived, lives, last_update_date, last_completion_date)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		string(h.ID()), h.UserID(), h.Title(), h.Description(), h.TotalDays(), h.CreatedAt(), h.IsArchived(),
 		h.Lives().Count, h.Lives().LastUpdateDate, h.LastCompletionDate(),
 	)
 	if err != nil {

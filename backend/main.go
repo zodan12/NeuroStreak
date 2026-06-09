@@ -21,7 +21,7 @@ import (
 )
 
 func main() {
-	pkglog.L.Info("Habit bot backend - starting")
+	pkglog.L.Info("Lumora backend - starting")
 
 	// Загружаем конфиг из переменных окружения
 	cfg := config.LoadFromEnv()

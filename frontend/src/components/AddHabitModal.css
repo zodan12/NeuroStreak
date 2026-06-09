@@ -14,16 +14,44 @@
 
 .modal__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.modal__header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.modal__back {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -2px;
 }
 
 .modal__title {
   font-size: 20px;
 }
 
+.modal__subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
 .modal__close {
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -78,11 +106,87 @@
 }
 
 .modal__submit {
-  /* glass-cta */
+  width: 100%;
 }
 
 .modal__error {
   color: #ffd27a;
   font-size: 13px;
   margin-top: -4px;
+}
+
+/* --- Шаг выбора длительности --- */
+.modal__duration {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal__duration-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal__duration-heading {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.modal__duration-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.modal__duration-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.52);
+  font-style: italic;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.modal__duration-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.modal__duration-option {
+  padding: 12px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.modal__duration-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal__duration-custom-toggle {
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 15px;
+}
+
+.modal__duration-custom-toggle--active {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.modal__duration-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

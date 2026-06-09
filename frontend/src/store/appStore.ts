@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { api, ApiError } from '@/api/client';
 import type { Habit, MonthOption, ProductivityPeriod, ProductivityStats, UserProfile } from '@/types';
-import { showErrorToast, showProgressSavedToast, showScoreUpdatedToast } from '@/utils/toast';
+import { showErrorToast, showHabitDeletedToast, showProgressSavedToast, showScoreUpdatedToast } from '@/utils/toast';
 
 interface AppState {
   user: UserProfile | null;
@@ -31,7 +31,7 @@ interface AppState {
   fetchStats: () => Promise<void>;
   saveTodayScore: (score: number, options?: { edit?: boolean }) => Promise<void>;
   fetchHabits: () => Promise<void>;
-  addHabit: (title: string) => Promise<void>;
+  addHabit: (title: string, totalDays: number) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
   setSelectedHabitId: (id: string | null) => void;
   loadHabit: (id: string) => Promise<Habit>;
@@ -146,13 +146,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ habits });
   },
 
-  addHabit: async (title) => {
-    const habit = await api.createHabit({ title });
+  addHabit: async (title, totalDays) => {
+    const habit = await api.createHabit({ title, total_days: totalDays });
     set({ habits: [...get().habits, habit] });
   },
 
   removeHabit: async (id) => {
     await api.deleteHabit(id);
-    set({ habits: get().habits.filter((h) => h.id !== id) });
+    set({
+      habits: get().habits.filter((h) => h.id !== id),
+      selectedHabitId: get().selectedHabitId === id ? null : get().selectedHabitId,
+    });
+    showHabitDeletedToast();
   },
 }));

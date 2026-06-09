@@ -51,9 +51,9 @@ export default function App() {
   }, [boot]);
 
   const handleAdd = useCallback(
-    async (title: string) => {
+    async (title: string, totalDays: number) => {
       try {
-        await addHabit(title);
+        await addHabit(title, totalDays);
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');
       } catch (err) {
         if (err instanceof ApiError && err.isHabitDuplicate) {

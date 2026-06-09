@@ -23,6 +23,7 @@ export interface Habit {
 
 export interface CreateHabitRequest {
   title: string;
+  total_days?: number;
 }
 
 export interface UpdateHabitRequest {
