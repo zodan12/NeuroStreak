@@ -1,17 +1,20 @@
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import type { ProductivityPoint } from '@/types';
 import './ProductivityChart.css';
 
 interface ProductivityChartProps {
   points: ProductivityPoint[];
-  /** Подсказка для подгонки оси X: для месяца показываем каждый 5-й день */
   period?: 'week' | 'month' | 'two_weeks';
+  /** Быстрая прорисовка линии — только при первом показе */
+  animateDraw?: boolean;
+  onDrawComplete?: () => void;
 }
 
 /** Палитра как у шкалы прогресса привычки (HabitCard). */
 const CHART_GRADIENT_STOPS: { t: number; r: number; g: number; b: number }[] = [
-  { t: 0, r: 0, g: 212, b: 255 },   // #00d4ff
-  { t: 0.55, r: 0, g: 232, b: 176 }, // #00e8b0
-  { t: 1, r: 80, g: 232, b: 168 },   // #50e8a8
+  { t: 0, r: 0, g: 212, b: 255 },
+  { t: 0.55, r: 0, g: 232, b: 176 },
+  { t: 1, r: 80, g: 232, b: 168 },
 ];
 
 function chartColorAt(t: number): string {
@@ -28,7 +31,6 @@ function chartColorAt(t: number): string {
   return `rgb(${r}, ${g}, ${bl})`;
 }
 
-/** Плавная кривая через точки (Catmull-Rom → cubic Bezier). */
 function smoothLinePath(pts: { x: number; y: number }[]): string {
   if (pts.length === 0) return '';
   if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
@@ -51,59 +53,128 @@ function smoothLinePath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-/**
- * График продуктивности в палитре прогресс-бара привычки:
- * плавная округлая линия, мягкий градиент cyan → teal → mint.
- */
-export function ProductivityChart({ points, period }: ProductivityChartProps) {
-  if (points.length === 0) {
+function applyStrokeLength(path: RefObject<SVGPathElement | null>) {
+  if (path.current) {
+    path.current.style.setProperty('--stroke-len', `${path.current.getTotalLength()}`);
+  }
+}
+
+export function ProductivityChart({
+  points,
+  period,
+  animateDraw = false,
+  onDrawComplete,
+}: ProductivityChartProps) {
+  const lineRef = useRef<SVGPathElement>(null);
+  const glowRef = useRef<SVGPathElement>(null);
+  const drawReportedRef = useRef(false);
+
+  const chartData = useMemo(() => {
+    if (points.length === 0) return null;
+
+    const VW = 360;
+    const VH = 180;
+    const padL = 22;
+    const padR = 10;
+    const padT = 10;
+    const padB = 22;
+    const chartW = VW - padL - padR;
+    const chartH = VH - padT - padB;
+    const minScore = 1;
+    const maxScore = 10;
+
+    const xAt = (i: number) => padL + (i / Math.max(points.length - 1, 1)) * chartW;
+    const yAt = (score: number) =>
+      padT + chartH - ((score - minScore) / (maxScore - minScore)) * chartH;
+
+    const scored = points
+      .map((p, i) => (p.score != null ? { i, x: xAt(i), y: yAt(p.score), p } : null))
+      .filter((v): v is NonNullable<typeof v> => v != null);
+
+    const linePath = smoothLinePath(scored.map((s) => ({ x: s.x, y: s.y })));
+    const lastScoredIndex = scored.length - 1;
+    const isMonth = period === 'month' || points.length > 14;
+    const showXEvery = isMonth ? Math.max(1, Math.ceil(points.length / 6)) : 1;
+    const yNumLabels = [2, 5, 8];
+    const yMinor = Array.from({ length: 10 }, (_, i) => i + 1);
+    const vGridCount = Math.max(points.length - 1, 1);
+    const vGridXs = Array.from(
+      { length: vGridCount + 1 },
+      (_, i) => padL + (i / vGridCount) * chartW,
+    );
+
+    return {
+      VW,
+      VH,
+      padL,
+      padR,
+      padT,
+      padB,
+      xAt,
+      yAt,
+      scored,
+      linePath,
+      lastScoredIndex,
+      showXEvery,
+      yNumLabels,
+      yMinor,
+      vGridXs,
+    };
+  }, [points, period]);
+
+  useLayoutEffect(() => {
+    if (!animateDraw || !chartData) return;
+    applyStrokeLength(lineRef);
+    applyStrokeLength(glowRef);
+
+    if (chartData.scored.length <= 1) {
+      if (!drawReportedRef.current) {
+        drawReportedRef.current = true;
+        onDrawComplete?.();
+      }
+      return;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!drawReportedRef.current) {
+        drawReportedRef.current = true;
+        onDrawComplete?.();
+      }
+    }
+  }, [animateDraw, chartData, onDrawComplete]);
+
+  const handleDrawEnd = () => {
+    if (!animateDraw || drawReportedRef.current) return;
+    drawReportedRef.current = true;
+    onDrawComplete?.();
+  };
+
+  if (!chartData) {
     return <p className="chart-empty">Нет данных за период</p>;
   }
 
-  // ViewBox 360x180 → растягивается под ширину контейнера, высота сохраняет
-  // пропорции (CSS height: auto), читаемо на любом экране.
-  const VW = 360;
-  const VH = 180;
-  const padL = 22;
-  const padR = 10;
-  const padT = 10;
-  const padB = 22;
-  const chartW = VW - padL - padR;
-  const chartH = VH - padT - padB;
+  const {
+    VW,
+    VH,
+    padL,
+    padR,
+    padT,
+    padB,
+    xAt,
+    yAt,
+    scored,
+    linePath,
+    lastScoredIndex,
+    showXEvery,
+    yNumLabels,
+    yMinor,
+    vGridXs,
+  } = chartData;
 
-  const minScore = 1;
-  const maxScore = 10;
-
-  const xAt = (i: number) => padL + (i / Math.max(points.length - 1, 1)) * chartW;
-  const yAt = (score: number) =>
-    padT + chartH - ((score - minScore) / (maxScore - minScore)) * chartH;
-
-  const scored = points
-    .map((p, i) => (p.score != null ? { i, x: xAt(i), y: yAt(p.score), p } : null))
-    .filter((v): v is NonNullable<typeof v> => v != null);
-
-  const linePath = smoothLinePath(scored.map((s) => ({ x: s.x, y: s.y })));
-  const lastScoredIndex = scored.length - 1;
-
-  // Метки оси X: для недели — каждый день, для месяца — каждый ~5-й
-  const isMonth = period === 'month' || points.length > 14;
-  const showXEvery = isMonth ? Math.max(1, Math.ceil(points.length / 6)) : 1;
-
-  // Y-метки чисел: 2, 5, 8 (лаконично).
-  const yNumLabels = [2, 5, 8];
-  // Минорная сетка по Y: каждая единица 1..10 → 10 тонких линий.
-  const yMinor = Array.from({ length: 10 }, (_, i) => i + 1);
-
-  // Вертикальная сетка: для недели — каждый день, для месяца — каждый день
-  // (получается 7..31 линия), линии очень тонкие, шаг = 1 точка.
-  const vGridCount = Math.max(points.length - 1, 1);
-  const vGridXs = Array.from(
-    { length: vGridCount + 1 },
-    (_, i) => padL + (i / vGridCount) * chartW,
-  );
+  const wrapClass = animateDraw ? 'chart-wrap chart-wrap--draw' : 'chart-wrap';
 
   return (
-    <div className="chart-wrap">
+    <div className={wrapClass}>
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
         className="chart-svg"
@@ -126,7 +197,6 @@ export function ProductivityChart({ points, period }: ProductivityChartProps) {
           </filter>
         </defs>
 
-        {/* Сетка — горизонтальная (мелкая, по каждой единице) */}
         <g className="chart-grid-group">
           {yMinor.map((v) => (
             <line
@@ -150,22 +220,31 @@ export function ProductivityChart({ points, period }: ProductivityChartProps) {
           ))}
         </g>
 
-        {/* Y-метки (только числа) */}
         {yNumLabels.map((v) => (
           <text key={`yt-${v}`} x={padL - 4} y={yAt(v) + 3} className="chart-y-num" textAnchor="end">
             {v}
           </text>
         ))}
 
-        {/* Линия графика — плавная кривая */}
         {scored.length > 1 && (
           <>
-            <path d={linePath} className="chart-line chart-line--underglow" fill="none" />
-            <path d={linePath} className="chart-line" fill="none" filter="url(#chartLineGlow)" />
+            <path
+              ref={glowRef}
+              d={linePath}
+              className="chart-line chart-line--underglow"
+              fill="none"
+            />
+            <path
+              ref={lineRef}
+              d={linePath}
+              className="chart-line"
+              fill="none"
+              filter="url(#chartLineGlow)"
+              onAnimationEnd={handleDrawEnd}
+            />
           </>
         )}
 
-        {/* Точки и метки X */}
         {points.map((p, i) => {
           const x = xAt(i);
           const day = new Date(p.date).getDate();

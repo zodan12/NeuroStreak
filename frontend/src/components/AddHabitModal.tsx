@@ -23,12 +23,20 @@ interface AddHabitModalProps {
 
 type Step = 'pick' | 'duration';
 type DurationMode = 'preset' | 'custom';
+type AnimDir = 'forward' | 'back';
+
+const TAB_ORDER = { presets: 0, custom: 1 } as const;
+
+const tabPanelClass = (dir: AnimDir) =>
+  `glass-tab-panel${dir === 'back' ? ' glass-tab-panel--back' : ''}`;
 
 export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }: AddHabitModalProps) {
   const [custom, setCustom] = useState('');
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<'presets' | 'custom'>('presets');
+  const [tabAnim, setTabAnim] = useState<AnimDir>('forward');
   const [step, setStep] = useState<Step>('pick');
+  const [stepAnim, setStepAnim] = useState<AnimDir>('forward');
   const [pendingTitle, setPendingTitle] = useState('');
   const [selectedDays, setSelectedDays] = useState(66);
   const [durationMode, setDurationMode] = useState<DurationMode>('preset');
@@ -38,7 +46,9 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
     if (!open) {
       setCustom('');
       setTab('presets');
+      setTabAnim('forward');
       setStep('pick');
+      setStepAnim('forward');
       setPendingTitle('');
       setSelectedDays(66);
       setDurationMode('preset');
@@ -51,6 +61,12 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
 
   const norm = (s: string) => s.trim().toLowerCase();
   const exists = (title: string) => existingTitles.some((t) => norm(t) === norm(title));
+
+  const selectTab = (next: 'presets' | 'custom') => {
+    if (next === tab) return;
+    setTabAnim(TAB_ORDER[next] > TAB_ORDER[tab] ? 'forward' : 'back');
+    setTab(next);
+  };
 
   const goToDuration = (title: string) => {
     const trimmed = title.trim();
@@ -65,7 +81,13 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
     setSelectedDays(66);
     setDurationMode('preset');
     setCustomDays('');
+    setStepAnim('forward');
     setStep('duration');
+  };
+
+  const goBackToPick = () => {
+    setStepAnim('back');
+    setStep('pick');
   };
 
   const handleCustomSubmit = (e: FormEvent) => {
@@ -123,7 +145,7 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
                 <button
                   type="button"
                   className="modal__back glass-pill"
-                  onClick={() => setStep('pick')}
+                  onClick={goBackToPick}
                   aria-label="Назад"
                 >
                   <ChevronLeftIcon />
@@ -149,63 +171,66 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
                 <button
                   type="button"
                   className={`modal__tab glass-segment ${tab === 'presets' ? 'glass-segment--active accent-gradient' : ''}`}
-                  onClick={() => setTab('presets')}
+                  onClick={() => selectTab('presets')}
                 >
                   Популярные
                 </button>
                 <button
                   type="button"
                   className={`modal__tab glass-segment ${tab === 'custom' ? 'glass-segment--active accent-gradient' : ''}`}
-                  onClick={() => setTab('custom')}
+                  onClick={() => selectTab('custom')}
                 >
                   Своя
                 </button>
               </div>
 
-              {tab === 'presets' ? (
-                <ul className="modal__list">
-                  {presets.map((title) => {
-                    const taken = exists(title);
-                    return (
-                      <li key={title}>
-                        <button
-                          type="button"
-                          className="modal__preset glass-inset glass-inset--interactive"
-                          disabled={taken || saving}
-                          onClick={() => goToDuration(title)}
-                        >
-                          <span>{title}</span>
-                          {taken && <span className="modal__preset-badge">Добавлено</span>}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <form className="modal__form" onSubmit={handleCustomSubmit}>
-                  <input
-                    className="modal__input glass-inset glass-inset--field"
-                    placeholder="Название привычки"
-                    value={custom}
-                    onChange={(e) => setCustom(e.target.value)}
-                    maxLength={120}
-                    autoFocus
-                    disabled={saving}
-                  />
-                  {customTaken && (
-                    <p className="modal__error">Такая привычка уже есть</p>
-                  )}
-                  <button
-                    type="submit"
-                    className="modal__submit glass-cta accent-gradient"
-                    disabled={!custom.trim() || saving || customTaken}
-                  >
-                    Далее
-                  </button>
-                </form>
-              )}
+              <div key={tab} className={`modal__tab-panel ${tabPanelClass(tabAnim)}`}>
+                {tab === 'presets' ? (
+                  <ul className="modal__list">
+                    {presets.map((title) => {
+                      const taken = exists(title);
+                      return (
+                        <li key={title}>
+                          <button
+                            type="button"
+                            className="modal__preset glass-inset glass-inset--interactive"
+                            disabled={taken || saving}
+                            onClick={() => goToDuration(title)}
+                          >
+                            <span>{title}</span>
+                            {taken && <span className="modal__preset-badge">Добавлено</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <form className="modal__form" onSubmit={handleCustomSubmit}>
+                    <input
+                      className="modal__input glass-inset glass-inset--field"
+                      placeholder="Название привычки"
+                      value={custom}
+                      onChange={(e) => setCustom(e.target.value)}
+                      maxLength={120}
+                      autoFocus
+                      disabled={saving}
+                    />
+                    {customTaken && (
+                      <p className="modal__error">Такая привычка уже есть</p>
+                    )}
+                    <button
+                      type="submit"
+                      className="modal__submit glass-cta accent-gradient"
+                      disabled={!custom.trim() || saving || customTaken}
+                    >
+                      Далее
+                    </button>
+                  </form>
+                )}
+              </div>
             </>
           ) : (
+            <div key="duration" className={`modal__duration-panel ${tabPanelClass(stepAnim)}`}>
             <div className="modal__duration">
               <div className="modal__duration-intro">
                 <h3 className="modal__duration-heading">Длительность привычки</h3>
@@ -275,6 +300,7 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
               >
                 {saving ? 'Создание…' : 'Создать привычку'}
               </button>
+            </div>
             </div>
           )}
         </div>

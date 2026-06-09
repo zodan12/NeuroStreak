@@ -102,8 +102,6 @@ export default function App() {
           )}
         </main>
 
-        <BottomNav onAdd={() => setAddModalOpen(true)} onStats={() => void openStats()} />
-
         <StatisticsModal
           open={statsOpen}
           loading={statsLoading}
@@ -145,6 +143,8 @@ export default function App() {
           onAdd={handleAdd}
         />
       </div>
+
+      <BottomNav onAdd={() => setAddModalOpen(true)} onStats={() => void openStats()} />
 
       <Toaster containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
     </>

@@ -32,7 +32,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Линия — на 50% толще, округлые стыки, градиент как у прогресс-бара */
 .chart-line {
   stroke: url(#chartLineGrad);
   stroke-width: 1.8;
@@ -65,4 +64,33 @@
   color: rgba(255, 255, 255, 0.52);
   font-size: 14px;
   padding: 40px 0;
+}
+
+/* Быстрая прорисовка линии — только при первом показе */
+.chart-wrap--draw .chart-line,
+.chart-wrap--draw .chart-line--underglow {
+  stroke-dasharray: var(--stroke-len, 1000);
+  stroke-dashoffset: var(--stroke-len, 1000);
+}
+
+.chart-wrap--draw .chart-line--underglow {
+  animation: chartDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+.chart-wrap--draw .chart-line {
+  animation: chartDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+@keyframes chartDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-wrap--draw .chart-line,
+  .chart-wrap--draw .chart-line--underglow {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }

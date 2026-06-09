@@ -73,6 +73,18 @@
   letter-spacing: -0.01em;
 }
 
+.stats-modal__period-panel {
+  margin-bottom: 0;
+}
+
+.stats-modal__chart-panel {
+  min-height: 180px;
+}
+
+.stats-modal__period-panel .stats-modal__month-picker {
+  margin-bottom: 14px;
+}
+
 .stats-modal__chart {
   min-height: 180px;
   margin-bottom: 16px;

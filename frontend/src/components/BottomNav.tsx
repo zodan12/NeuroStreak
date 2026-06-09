@@ -1,9 +1,47 @@
+import { type KeyboardEvent, type ReactNode } from 'react';
 import { CalendarIcon, ChartIcon, PlusIcon } from './Icons';
 import './BottomNav.css';
 
 interface BottomNavProps {
   onAdd: () => void;
   onStats: () => void;
+}
+
+function NavGlassButton({
+  className,
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  className: string;
+  label: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (disabled || !onClick) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
+  return (
+    <article
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      className={`bottom-nav__btn habit-card glass-surface ${className}`}
+      onClick={disabled ? undefined : onClick}
+      onKeyDown={handleKeyDown}
+    >
+      <span className="glass-edge" aria-hidden />
+      {children}
+    </article>
+  );
 }
 
 export function BottomNav({ onAdd, onStats }: BottomNavProps) {
@@ -13,36 +51,18 @@ export function BottomNav({ onAdd, onStats }: BottomNavProps) {
         <div className="bottom-nav__spacer" />
 
         <div className="bottom-nav__add-wrap">
-          <button
-            type="button"
-            className="bottom-nav__add"
-            onClick={onAdd}
-            aria-label="Добавить привычку"
-          >
-            <span className="bottom-nav__add-ring" aria-hidden />
-            <span className="bottom-nav__add-glass" aria-hidden />
-            <PlusIcon size={24} />
-          </button>
+          <NavGlassButton className="bottom-nav__add" label="Добавить привычку" onClick={onAdd}>
+            <PlusIcon size={28} strokeWidth={2.6} className="bottom-nav__icon" />
+          </NavGlassButton>
         </div>
 
-        <button
-          type="button"
-          className="bottom-nav__secondary"
-          aria-label="Календарь"
-          disabled
-        >
-          <span className="bottom-nav__secondary-glass" aria-hidden />
-          <CalendarIcon size={20} />
-        </button>
-        <button
-          type="button"
-          className="bottom-nav__secondary"
-          onClick={onStats}
-          aria-label="Статистика"
-        >
-          <span className="bottom-nav__secondary-glass" aria-hidden />
-          <ChartIcon size={20} />
-        </button>
+        <NavGlassButton className="bottom-nav__secondary" label="Календарь" disabled>
+          <CalendarIcon size={24} strokeWidth={2.4} className="bottom-nav__icon" />
+        </NavGlassButton>
+
+        <NavGlassButton className="bottom-nav__secondary" label="Статистика" onClick={onStats}>
+          <ChartIcon size={24} strokeWidth={2.6} className="bottom-nav__icon" />
+        </NavGlassButton>
       </div>
     </nav>
   );

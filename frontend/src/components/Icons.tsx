@@ -1,42 +1,42 @@
 import { useId } from 'react';
 
-type IconProps = { size?: number; className?: string };
+type IconProps = { size?: number; className?: string; strokeWidth?: number };
 
-export function BellIcon({ size = 20, className }: IconProps) {
+export function BellIcon({ size = 20, className, strokeWidth = 1.8 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
       <path
         d="M12 3a5 5 0 0 0-5 5v2.5c0 .7-.2 1.4-.6 2L5 14.5h14l-1.4-2c-.4-.6-.6-1.3-.6-2V8a5 5 0 0 0-5-5Z"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth={strokeWidth}
         strokeLinejoin="round"
       />
-      <path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   );
 }
 
-export function PlusIcon({ size = 28, className }: IconProps) {
+export function PlusIcon({ size = 28, className, strokeWidth = 2.2 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   );
 }
 
-export function CalendarIcon({ size = 22, className }: IconProps) {
+export function CalendarIcon({ size = 22, className, strokeWidth = 2 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
-      <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M8 3v4M16 3v4M4 10h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth={strokeWidth} />
+      <path d="M8 3v4M16 3v4M4 10h16" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   );
 }
 
-export function ChartIcon({ size = 22, className }: IconProps) {
+export function ChartIcon({ size = 22, className, strokeWidth = 2.2 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M6 18V10M12 18V6M18 18V13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M6 18V10M12 18V6M18 18V13" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   );
 }
@@ -49,42 +49,117 @@ export function HeartIcon({ size = 14, className }: IconProps) {
   );
 }
 
-/** Заполненное сердце — градиент + блик (премиум Aurora). */
+const HEART_SHAPE =
+  'M12 20.8s-7-4.35-9.15-8.45C.95 9.05 3.65 5 7.35 5c1.85 0 3.05 1.05 4.15 2.55.55.7 1 .95 1.5.95s.95-.25 1.5-.95C15.6 6.05 16.8 5 18.65 5 22.35 5 25.05 9.05 21.15 12.35 19 16.45 12 20.8 12 20.8Z';
+
+/** Заполненное сердце — объём, градиент, блики (premium). */
 export function HeartFilledIcon({ size = 16, className }: IconProps) {
-  const uid = useId();
-  const id = `heart-fill${uid}`;
+  const uid = useId().replace(/:/g, '');
+  const body = `heart-body-${uid}`;
+  const shine = `heart-shine-${uid}`;
+  const depth = `heart-depth-${uid}`;
+  const rim = `heart-rim-${uid}`;
+
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
       <defs>
-        <linearGradient id={id} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ff8a8a" />
-          <stop offset="45%" stopColor="#ef4444" />
-          <stop offset="100%" stopColor="#dc2626" />
+        <radialGradient id={body} cx="38%" cy="32%" r="68%" fx="32%" fy="26%">
+          <stop offset="0%" stopColor="#ffb4b4" />
+          <stop offset="28%" stopColor="#ff5c5c" />
+          <stop offset="58%" stopColor="#ef4444" />
+          <stop offset="82%" stopColor="#c81e1e" />
+          <stop offset="100%" stopColor="#7f1d1d" />
+        </radialGradient>
+        <linearGradient id={shine} x1="6" y1="5" x2="14" y2="13" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={depth} x1="12" y1="10" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#450a0a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#450a0a" stopOpacity="0.42" />
+        </linearGradient>
+        <linearGradient id={rim} x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fecaca" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#7f1d1d" stopOpacity="0.35" />
         </linearGradient>
       </defs>
+
+      {/* Тень под сердцем */}
       <path
-        d="M12 20.5s-6.8-4.2-8.9-8.1C1.2 9.1 3.8 5.2 7.4 5.2c1.8 0 3 1 4.1 2.4.5.6.9 1.1 1.5 1.1s1-.5 1.5-1.1c1.1-1.4 2.3-2.4 4.1-2.4 3.6 0 6.2 3.9 4.3 7.2C18.8 16.3 12 20.5 12 20.5Z"
-        fill={`url(#${id})`}
+        d={HEART_SHAPE}
+        fill="#450a0a"
+        opacity="0.35"
+        transform="translate(0.6 1.1)"
       />
+
+      {/* Основной объём */}
+      <path d={HEART_SHAPE} fill={`url(#${body})`} />
+
+      {/* Затемнение снизу для глубины */}
+      <path d={HEART_SHAPE} fill={`url(#${depth})`} />
+
+      {/* Блик на левой доле */}
+      <ellipse cx="8.6" cy="8.8" rx="3.2" ry="2.1" fill={`url(#${shine})`} transform="rotate(-28 8.6 8.8)" />
+
+      {/* Малый блик справа */}
+      <ellipse cx="14.8" cy="9.6" rx="1.5" ry="1" fill="#ffffff" opacity="0.22" transform="rotate(-18 14.8 9.6)" />
+
+      {/* Контур / rim light */}
       <path
-        d="M8.2 7.8c.8-.9 1.8-1.3 2.9-1.3"
-        stroke="rgba(255,255,255,0.45)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
+        d={HEART_SHAPE}
+        fill="none"
+        stroke={`url(#${rim})`}
+        strokeWidth="0.65"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-/** Контурное сердце — тонкий stroke, полупрозрачное. */
+/** Пустое сердце — стеклянный контур с лёгкой глубиной. */
 export function HeartOutlineIcon({ size = 16, className }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+  const glass = `heart-glass-${uid}`;
+  const strokeGrad = `heart-stroke-${uid}`;
+
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <defs>
+        <linearGradient id={glass} x1="12" y1="5" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
+        </linearGradient>
+        <linearGradient id={strokeGrad} x1="6" y1="5" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
+          <stop offset="55%" stopColor="rgba(255,255,255,0.16)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
+        </linearGradient>
+      </defs>
+
+      <path d={HEART_SHAPE} fill={`url(#${glass})`} />
+
+      {/* Внутренняя тень */}
       <path
-        d="M12 20.5s-6.8-4.2-8.9-8.1C1.2 9.1 3.8 5.2 7.4 5.2c1.8 0 3 1 4.1 2.4.5.6.9 1.1 1.5 1.1s1-.5 1.5-1.1c1.1-1.4 2.3-2.4 4.1-2.4 3.6 0 6.2 3.9 4.3 7.2C18.8 16.3 12 20.5 12 20.5Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
+        d="M12 19.2s-5.2-3.1-7-6.2c-1.4-2.5.6-5.2 3.2-5.2 1.2 0 2 0.65 2.8 1.55.45.55.75.75 1.2.75s.75-.2 1.2-.75c.8-.9 1.6-1.55 2.8-1.55 2.6 0 4.6 2.7 3.2 5.2-1.8 3.1-7 6.2-7 6.2Z"
+        fill="#000000"
+        opacity="0.22"
+      />
+
+      <path
+        d={HEART_SHAPE}
+        fill="none"
+        stroke={`url(#${strokeGrad})`}
+        strokeWidth="1.15"
         strokeLinejoin="round"
+      />
+
+      {/* Тонкий верхний блик по контуру */}
+      <path
+        d="M7.8 7.2c1-1.15 2.1-1.7 3.4-1.7"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="0.9"
+        strokeLinecap="round"
       />
     </svg>
   );

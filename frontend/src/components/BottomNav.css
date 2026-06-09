@@ -1,9 +1,11 @@
+/* Панель fixed (вне .app), кнопки в flex — как было: + по центру, иконки справа */
+
 .bottom-nav {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 20;
+  z-index: 2;
   padding: 12px 24px calc(16px + var(--safe-bottom));
   pointer-events: none;
 }
@@ -13,9 +15,9 @@
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
+  min-height: 58px;
   pointer-events: auto;
   position: relative;
-  min-height: 64px;
 }
 
 .bottom-nav__spacer {
@@ -24,137 +26,59 @@
 
 .bottom-nav__add-wrap {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(16px + var(--safe-bottom));
-  z-index: 21;
-  width: 58px;
-  height: 58px;
-}
-
-/* ---------- FAB «+» — премиальное стекло ---------- */
-.bottom-nav__add {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  color: rgba(255, 255, 255, 0.95);
+  left: 0;
+  right: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  position: relative;
-  border: none;
-  background: transparent;
-  flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
-}
-
-.bottom-nav__add-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 12px 32px rgba(0, 0, 0, 0.55),
   pointer-events: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.bottom-nav__add-glass {
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  backdrop-filter: blur(22px) saturate(1.4);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-  transition: background 0.2s ease;
-}
-
-.bottom-nav__add > svg {
+.bottom-nav__btn {
   position: relative;
   z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-}
-
-.bottom-nav__add:hover .bottom-nav__add-ring {
-  border-color: rgba(255, 255, 255, 0.62);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 14px 36px rgba(0, 0, 0, 0.6),
-}
-
-.bottom-nav__add:hover .bottom-nav__add-glass {
-  background: rgba(255, 255, 255, 0.11);
-}
-
-.bottom-nav__add:active {
-  transform: scale(0.94);
-}
-
-/* ---------- Вторичные кнопки — то же стекло, компактнее ---------- */
-.bottom-nav__secondary {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
+  margin: 0;
+  padding: 0;
+  gap: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.72);
+  -webkit-tap-highlight-color: transparent;
+  color: rgba(255, 255, 255, 0.98);
+}
+
+.bottom-nav__icon {
   position: relative;
-  z-index: 22;
-  flex-shrink: 0;
-  transition: transform 0.18s ease, color 0.18s ease;
+  z-index: 3;
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
 }
 
-.bottom-nav__secondary-glass {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 4px rgba(0, 0, 0, 0.3),
-    0 6px 18px rgba(0, 0, 0, 0.4);
-  pointer-events: none;
-  transition: border-color 0.18s ease, background 0.18s ease;
+.bottom-nav__add {
+  width: 72px;
+  height: 56px;
+  pointer-events: auto;
 }
 
-.bottom-nav__secondary > svg {
-  position: relative;
-  z-index: 1;
-  opacity: 0.88;
-  transition: opacity 0.18s ease;
+.bottom-nav__secondary {
+  width: 56px;
+  height: 56px;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.bottom-nav__secondary:not(:disabled):hover {
-  color: rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
+.bottom-nav__secondary:not([aria-disabled='true']):hover {
+  color: rgba(255, 255, 255, 1);
 }
 
-.bottom-nav__secondary:not(:disabled):hover .bottom-nav__secondary-glass {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.bottom-nav__secondary:not(:disabled):hover > svg {
-  opacity: 1;
-}
-
-.bottom-nav__secondary:not(:disabled):active {
-  transform: scale(0.96);
-}
-
-.bottom-nav__secondary:disabled {
+.bottom-nav__secondary[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
+  pointer-events: none;
+}
+
+.bottom-nav__secondary[aria-disabled='true']:hover {
+  transform: none;
+}
+
+.bottom-nav__btn:active {
+  transform: translateY(0) scale(0.98);
 }

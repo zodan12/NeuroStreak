@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '@/api/client';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PencilIcon } from './Icons';
 import { ProductivityChart } from './ProductivityChart';
@@ -82,6 +82,17 @@ export function StatisticsModal({
 }: StatisticsModalProps) {
   const [saving, setSaving] = useState(false);
   const [rateEditMode, setRateEditMode] = useState(false);
+  const chartDrawPlayedRef = useRef(false);
+
+  useEffect(() => {
+    if (!open) chartDrawPlayedRef.current = false;
+  }, [open]);
+
+  const handleChartDrawComplete = useCallback(() => {
+    chartDrawPlayedRef.current = true;
+  }, []);
+
+  const animateChartDraw = !chartDrawPlayedRef.current && !loading && stats != null;
 
   useEffect(() => {
     if (!open) return;
@@ -258,12 +269,19 @@ export function StatisticsModal({
             </div>
           )}
 
-          <div className="stats-modal__chart glass-inset">
-            {loading || !stats ? (
-              <p className="stats-modal__loading">Загрузка графика…</p>
-            ) : (
-              <ProductivityChart points={stats.points} period={period} />
-            )}
+          <div className="stats-modal__chart-panel">
+            <div className="stats-modal__chart glass-inset">
+              {loading || !stats ? (
+                <p className="stats-modal__loading">Загрузка графика…</p>
+              ) : (
+                <ProductivityChart
+                  points={stats.points}
+                  period={period}
+                  animateDraw={animateChartDraw}
+                  onDrawComplete={handleChartDrawComplete}
+                />
+              )}
+            </div>
           </div>
 
           <div className="stats-modal__rate-row">
