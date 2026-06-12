@@ -40,6 +40,18 @@
   margin-bottom: 12px;
 }
 
+.stats-modal__segments--metrics {
+  flex-wrap: wrap;
+}
+
+.stats-modal__segments--metrics .stats-modal__segment {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 10px 6px;
+}
+}
+
 .stats-modal__segment {
   font-size: 12px;
 }
@@ -142,7 +154,7 @@
   inset: 0;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(18, 20, 44, 0.36);
+  background: rgba(255, 255, 255, 0.08);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
   box-shadow:
@@ -166,7 +178,7 @@
 
 .stats-modal__edit-btn:hover .stats-modal__edit-glass {
   border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(18, 20, 44, 0.44);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .stats-modal__edit-btn:active {

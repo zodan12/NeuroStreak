@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/api/client';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PencilIcon } from './Icons';
 import { ProductivityChart } from './ProductivityChart';
@@ -25,7 +25,7 @@ interface StatisticsModalProps {
   onRefresh: () => void;
   onOpenRate: () => void;
   onCloseRate: () => void;
-  onSaveScore: (score: number, edit?: boolean) => Promise<void>;
+  onSaveScore: (score: number, options?: { edit?: boolean }) => Promise<void>;
 }
 
 const MAX_WEEK_OFFSET = 12;
@@ -60,6 +60,14 @@ const PERIODS: { id: ProductivityPeriod; label: string }[] = [
   { id: 'month', label: 'Месяц' },
 ];
 
+type StatsMetric = 'score' | 'wellbeing_score' | 'mood_score';
+
+const METRICS: { id: StatsMetric; label: string; max: number }[] = [
+  { id: 'score', label: 'Продуктивность', max: 10 },
+  { id: 'wellbeing_score', label: 'Самочувствие', max: 5 },
+  { id: 'mood_score', label: 'Настроение', max: 5 },
+];
+
 export function StatisticsModal({
   open,
   loading,
@@ -82,17 +90,20 @@ export function StatisticsModal({
 }: StatisticsModalProps) {
   const [saving, setSaving] = useState(false);
   const [rateEditMode, setRateEditMode] = useState(false);
-  const chartDrawPlayedRef = useRef(false);
+  const [statsMetric, setStatsMetric] = useState<StatsMetric>('score');
+  const [chartAnimKey, setChartAnimKey] = useState(0);
 
   useEffect(() => {
-    if (!open) chartDrawPlayedRef.current = false;
+    if (!open) {
+      setStatsMetric('score');
+    }
   }, [open]);
 
-  const handleChartDrawComplete = useCallback(() => {
-    chartDrawPlayedRef.current = true;
-  }, []);
-
-  const animateChartDraw = !chartDrawPlayedRef.current && !loading && stats != null;
+  // Быстрая прорисовка линии при каждом открытии и смене периода/метрики.
+  useEffect(() => {
+    if (!open || loading || !stats) return;
+    setChartAnimKey((k) => k + 1);
+  }, [open, loading, stats, period, statsMetric, selectedYear, selectedMonth, weekOffset]);
 
   useEffect(() => {
     if (!open) return;
@@ -148,10 +159,18 @@ export function StatisticsModal({
     onWeekOffsetChange(weekOffset - 1);
   };
 
+  const activeMetric = METRICS.find((m) => m.id === statsMetric) ?? METRICS[0];
+
   if (!open) return null;
 
   const ratedScore = todayRatedScore ?? stats?.today_score ?? null;
   const isRatedToday = ratedScore != null;
+  const statsTitle =
+    statsMetric === 'wellbeing_score'
+      ? 'Самочувствие'
+      : statsMetric === 'mood_score'
+        ? 'Настроение'
+        : 'Продуктивность';
 
   const handleOpenRate = () => {
     setRateEditMode(false);
@@ -200,10 +219,25 @@ export function StatisticsModal({
           <span className="glass-edge" aria-hidden />
           <div className="glass-sheet-content">
           <div className="stats-modal__header">
-            <h2 id="stats-title" className="glass-title">Продуктивность</h2>
+            <h2 id="stats-title" className="glass-title">{statsTitle}</h2>
             <button type="button" className="stats-modal__close glass-pill" onClick={onClose} aria-label="Закрыть">
               <CloseIcon />
             </button>
+          </div>
+
+          <div className="stats-modal__segments stats-modal__segments--metrics" role="tablist" aria-label="Показатель">
+            {METRICS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={statsMetric === m.id}
+                className={`stats-modal__segment glass-segment ${statsMetric === m.id ? 'glass-segment--active accent-gradient' : ''}`}
+                onClick={() => setStatsMetric(m.id)}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
 
           <div className="stats-modal__segments" role="tablist">
@@ -275,15 +309,18 @@ export function StatisticsModal({
                 <p className="stats-modal__loading">Загрузка графика…</p>
               ) : (
                 <ProductivityChart
+                  key={chartAnimKey}
                   points={stats.points}
                   period={period}
-                  animateDraw={animateChartDraw}
-                  onDrawComplete={handleChartDrawComplete}
+                  metric={statsMetric}
+                  maxScore={activeMetric.max}
+                  animateDraw
                 />
               )}
             </div>
           </div>
 
+          {statsMetric === 'score' && (
           <div className="stats-modal__rate-row">
             <button
               type="button"
@@ -307,6 +344,7 @@ export function StatisticsModal({
               </button>
             )}
           </div>
+          )}
           </div>
         </div>
       </div>

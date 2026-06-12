@@ -1,11 +1,14 @@
-import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import type { ProductivityPoint } from '@/types';
 import './ProductivityChart.css';
 
 interface ProductivityChartProps {
   points: ProductivityPoint[];
   period?: 'week' | 'month' | 'two_weeks';
-  /** Быстрая прорисовка линии — только при первом показе */
+  /** Какое поле рисовать на графике */
+  metric?: 'score' | 'wellbeing_score' | 'mood_score';
+  maxScore?: number;
+  /** Быстрая прорисовка линии при показе */
   animateDraw?: boolean;
   onDrawComplete?: () => void;
 }
@@ -59,15 +62,30 @@ function applyStrokeLength(path: RefObject<SVGPathElement | null>) {
   }
 }
 
+function pointValue(
+  p: ProductivityPoint,
+  metric: 'score' | 'wellbeing_score' | 'mood_score',
+): number | null | undefined {
+  if (metric === 'wellbeing_score') return p.wellbeing_score;
+  if (metric === 'mood_score') return p.mood_score;
+  return p.score;
+}
+
 export function ProductivityChart({
   points,
   period,
+  metric = 'score',
+  maxScore = 10,
   animateDraw = false,
   onDrawComplete,
 }: ProductivityChartProps) {
   const lineRef = useRef<SVGPathElement>(null);
   const glowRef = useRef<SVGPathElement>(null);
   const drawReportedRef = useRef(false);
+
+  useEffect(() => {
+    drawReportedRef.current = false;
+  }, [animateDraw, points, period, metric, maxScore]);
 
   const chartData = useMemo(() => {
     if (points.length === 0) return null;
@@ -81,22 +99,28 @@ export function ProductivityChart({
     const chartW = VW - padL - padR;
     const chartH = VH - padT - padB;
     const minScore = 1;
-    const maxScore = 10;
+    const maxScoreVal = maxScore;
+
+    const valueOf = (p: ProductivityPoint) => pointValue(p, metric);
 
     const xAt = (i: number) => padL + (i / Math.max(points.length - 1, 1)) * chartW;
     const yAt = (score: number) =>
-      padT + chartH - ((score - minScore) / (maxScore - minScore)) * chartH;
+      padT + chartH - ((score - minScore) / (maxScoreVal - minScore)) * chartH;
 
     const scored = points
-      .map((p, i) => (p.score != null ? { i, x: xAt(i), y: yAt(p.score), p } : null))
+      .map((p, i) => {
+        const v = valueOf(p);
+        return v != null ? { i, x: xAt(i), y: yAt(v), p, v } : null;
+      })
       .filter((v): v is NonNullable<typeof v> => v != null);
 
     const linePath = smoothLinePath(scored.map((s) => ({ x: s.x, y: s.y })));
     const lastScoredIndex = scored.length - 1;
     const isMonth = period === 'month' || points.length > 14;
     const showXEvery = isMonth ? Math.max(1, Math.ceil(points.length / 6)) : 1;
-    const yNumLabels = [2, 5, 8];
-    const yMinor = Array.from({ length: 10 }, (_, i) => i + 1);
+    const yNumLabels =
+      maxScoreVal >= 10 ? [2, 5, 8] : maxScoreVal >= 5 ? [2, 3, 4] : [2, 3];
+    const yMinor = Array.from({ length: maxScoreVal }, (_, i) => i + 1);
     const vGridCount = Math.max(points.length - 1, 1);
     const vGridXs = Array.from(
       { length: vGridCount + 1 },
@@ -120,7 +144,7 @@ export function ProductivityChart({
       yMinor,
       vGridXs,
     };
-  }, [points, period]);
+  }, [points, period, metric, maxScore]);
 
   useLayoutEffect(() => {
     if (!animateDraw || !chartData) return;
@@ -180,7 +204,13 @@ export function ProductivityChart({
         className="chart-svg"
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label="График продуктивности"
+        aria-label={
+          metric === 'wellbeing_score'
+            ? 'График самочувствия'
+            : metric === 'mood_score'
+              ? 'График настроения'
+              : 'График продуктивности'
+        }
       >
         <defs>
           <linearGradient id="chartLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -252,7 +282,9 @@ export function ProductivityChart({
 
           return (
             <g key={p.date}>
-              {p.score != null && (() => {
+              {(() => {
+                const v = pointValue(p, metric);
+                if (v == null) return null;
                 const scoredIdx = scored.findIndex((s) => s.i === i);
                 const t = lastScoredIndex > 0 && scoredIdx >= 0
                   ? scoredIdx / lastScoredIndex
@@ -260,7 +292,7 @@ export function ProductivityChart({
                 return (
                   <circle
                     cx={x}
-                    cy={yAt(p.score)}
+                    cy={yAt(v)}
                     r={p.is_today ? 4.5 : 3.5}
                     className={p.is_today ? 'chart-dot chart-dot--today' : 'chart-dot'}
                     fill={chartColorAt(t)}

@@ -50,17 +50,21 @@ func (uc *SendMorningStatsUseCase) Execute() error {
 		for _, h := range hs {
 			// restore lives if possible
 			h.RestoreLives(now)
-			days := h.DaysPassed(now)
+			days := h.DaysPassed(loc)
 			if h.Lives().Count <= 0 {
 				days = 0
+			}
+			totalDays := h.TotalDays()
+			if totalDays <= 0 {
+				totalDays = 66
 			}
 			progress := days
 			percent := 0
 			if h.Lives().Count > 0 {
-				if progress > 66 {
-					progress = 66
+				if progress > totalDays {
+					progress = totalDays
 				}
-				percent = int(float64(progress) / 66.0 * 100)
+				percent = int(float64(progress) / float64(totalDays) * 100)
 			}
 			hearts := ""
 			switch h.Lives().Count {
@@ -71,7 +75,7 @@ func (uc *SendMorningStatsUseCase) Execute() error {
 			default:
 				hearts = "💀 0/2"
 			}
-			msg := fmt.Sprintf("%s\nДни: %d/66\nПрогресс: %d%%\nЖизни: %s\n%s", h.Title(), progress, percent, hearts, uc.motivation)
+			msg := fmt.Sprintf("%s\nДни: %d/%d\nПрогресс: %d%%\nЖизни: %s\n%s", h.Title(), progress, totalDays, percent, hearts, uc.motivation)
 			if err := uc.notifier.SendMorning(user.TelegramID(), msg); err != nil {
 				pkglog.L.Errorf("failed to send morning to %d: %v", user.TelegramID(), err)
 			}

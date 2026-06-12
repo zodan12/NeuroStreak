@@ -95,6 +95,51 @@ export function showHabitDeletedToast() {
   );
 }
 
+export function showChecklistSavedToast() {
+  toast.custom(
+    (t: Toast) => (
+      <ToastNotice
+        visible={t.visible}
+        variant="success"
+        icon={<CheckIcon size={17} className="toast-notice__icon" />}
+      >
+        Чек-лист сохранён. Отличный день!
+      </ToastNotice>
+    ),
+    { duration: 3200, position: 'top-center' },
+  );
+}
+
+export function showLifeBurnToast(message: string) {
+  toast.custom(
+    (t: Toast) => (
+      <ToastNotice
+        visible={t.visible}
+        variant="error"
+        icon={<WarningIcon size={17} className="toast-notice__icon" />}
+      >
+        {message}
+      </ToastNotice>
+    ),
+    { duration: 6000, position: 'top-center' },
+  );
+}
+
+export function showLifeRestoreToast(days: number, hours: number, minutes: number) {
+  toast.custom(
+    (t: Toast) => (
+      <ToastNotice
+        visible={t.visible}
+        variant="warn"
+        icon={<WarningIcon size={17} className="toast-notice__icon" />}
+      >
+        Восстановление жизни через: {days} д. {hours} ч. {minutes} мин.
+      </ToastNotice>
+    ),
+    { duration: 4500, position: 'top-center' },
+  );
+}
+
 export function showErrorToast(message: string) {
   toast.custom(
     (t: Toast) => (

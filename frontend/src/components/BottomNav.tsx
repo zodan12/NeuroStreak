@@ -1,8 +1,9 @@
 import { type KeyboardEvent, type ReactNode } from 'react';
-import { CalendarIcon, ChartIcon, PlusIcon } from './Icons';
+import { CalendarIcon, ChartIcon, CheckIcon, PlusIcon } from './Icons';
 import './BottomNav.css';
 
 interface BottomNavProps {
+  onChecklist: () => void;
   onAdd: () => void;
   onStats: () => void;
 }
@@ -44,25 +45,29 @@ function NavGlassButton({
   );
 }
 
-export function BottomNav({ onAdd, onStats }: BottomNavProps) {
+export function BottomNav({ onChecklist, onAdd, onStats }: BottomNavProps) {
   return (
     <nav className="bottom-nav" aria-label="Основная навигация">
       <div className="bottom-nav__inner">
-        <div className="bottom-nav__spacer" />
+        <div className="bottom-nav__center">
+          <NavGlassButton className="bottom-nav__secondary" label="Чек-лист дня" onClick={onChecklist}>
+            <CheckIcon size={24} strokeWidth={2.5} className="bottom-nav__icon" />
+          </NavGlassButton>
 
-        <div className="bottom-nav__add-wrap">
           <NavGlassButton className="bottom-nav__add" label="Добавить привычку" onClick={onAdd}>
             <PlusIcon size={28} strokeWidth={2.6} className="bottom-nav__icon" />
           </NavGlassButton>
         </div>
 
-        <NavGlassButton className="bottom-nav__secondary" label="Календарь" disabled>
-          <CalendarIcon size={24} strokeWidth={2.4} className="bottom-nav__icon" />
-        </NavGlassButton>
+        <div className="bottom-nav__right">
+          <NavGlassButton className="bottom-nav__secondary" label="Календарь" disabled>
+            <CalendarIcon size={24} strokeWidth={2.4} className="bottom-nav__icon" />
+          </NavGlassButton>
 
-        <NavGlassButton className="bottom-nav__secondary" label="Статистика" onClick={onStats}>
-          <ChartIcon size={24} strokeWidth={2.6} className="bottom-nav__icon" />
-        </NavGlassButton>
+          <NavGlassButton className="bottom-nav__secondary" label="Статистика" onClick={onStats}>
+            <ChartIcon size={24} strokeWidth={2.6} className="bottom-nav__icon" />
+          </NavGlassButton>
+        </div>
       </div>
     </nav>
   );

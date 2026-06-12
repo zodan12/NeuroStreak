@@ -1,24 +1,36 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { ApiError } from '@/api/client';
+import { ChecklistModal } from '@/components/ChecklistModal';
 import { AddHabitModal } from '@/components/AddHabitModal';
 import { BottomNav } from '@/components/BottomNav';
 import { HabitDetailModal } from '@/components/HabitDetailModal';
+import { HabitWidgetSettingsModal } from '@/components/HabitWidgetSettingsModal';
 import { StatisticsModal } from '@/components/StatisticsModal';
 import { HabitCard } from '@/components/HabitCard';
 import { Header } from '@/components/Header';
 import { ThemeBackground } from '@/components/ThemeBackground';
 import { useTelegram } from '@/hooks/useTelegram';
 import { useAppStore } from '@/store/appStore';
+import type { Habit, HabitRecurrence, HabitWidgetConfig } from '@/types';
 import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
 
 export default function App() {
   const { displayName, initials, photoUrl } = useTelegram();
+  const [widgetSettingsHabit, setWidgetSettingsHabit] = useState<Habit | null>(null);
+  const [widgetSettingsSaving, setWidgetSettingsSaving] = useState(false);
   const {
     habits,
     presets,
     loading,
     addModalOpen,
+    checklistOpen,
+    checklistLoading,
+    checklistSaving,
+    checklistHabits,
+    checklistProductivity,
+    checklistWellbeing,
+    checklistMood,
     statsOpen,
     rateOpen,
     statsLoading,
@@ -30,6 +42,13 @@ export default function App() {
     todayRatedScore,
     boot,
     setAddModalOpen,
+    openChecklist,
+    setChecklistOpen,
+    toggleChecklistHabit,
+    setChecklistProductivity,
+    setChecklistWellbeing,
+    setChecklistMood,
+    saveChecklist,
     addHabit,
     openStats,
     setStatsOpen,
@@ -43,6 +62,7 @@ export default function App() {
     setSelectedHabitId,
     loadHabit,
     updateHabitDetails,
+    updateHabitWidgetToday,
     removeHabit,
   } = useAppStore();
 
@@ -51,9 +71,9 @@ export default function App() {
   }, [boot]);
 
   const handleAdd = useCallback(
-    async (title: string, totalDays: number) => {
+    async (title: string, totalDays: number, recurrence: HabitRecurrence, widgetConfig?: HabitWidgetConfig) => {
       try {
-        await addHabit(title, totalDays);
+        await addHabit(title, totalDays, recurrence, widgetConfig);
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');
       } catch (err) {
         if (err instanceof ApiError && err.isHabitDuplicate) {
@@ -71,6 +91,22 @@ export default function App() {
   );
 
   const userPhoto = photoUrl || useAppStore.getState().user?.photo_url || '';
+
+  const handleSaveWidgetSettings = useCallback(async (config: HabitWidgetConfig) => {
+    if (!widgetSettingsHabit) return;
+    setWidgetSettingsSaving(true);
+    try {
+      await updateHabitDetails(
+        widgetSettingsHabit.id,
+        widgetSettingsHabit.title,
+        widgetSettingsHabit.description,
+        config,
+      );
+      setWidgetSettingsHabit(null);
+    } finally {
+      setWidgetSettingsSaving(false);
+    }
+  }, [updateHabitDetails, widgetSettingsHabit]);
 
   return (
     <>
@@ -96,6 +132,7 @@ export default function App() {
                 key={habit.id}
                 habit={habit}
                 onOpen={setSelectedHabitId}
+                onWidgetAction={updateHabitWidgetToday}
                 appearIndex={idx}
               />
             ))
@@ -122,7 +159,7 @@ export default function App() {
           onRefresh={() => void fetchStats()}
           onOpenRate={() => setRateOpen(true)}
           onCloseRate={() => setRateOpen(false)}
-          onSaveScore={(score, edit) => saveTodayScore(score, { edit })}
+          onSaveScore={(score, options) => saveTodayScore(score, options)}
         />
 
         <HabitDetailModal
@@ -130,9 +167,18 @@ export default function App() {
           onClose={() => setSelectedHabitId(null)}
           onLoad={loadHabit}
           onSave={updateHabitDetails}
+          onOpenWidgetSettings={setWidgetSettingsHabit}
           onDelete={async (id) => {
             await removeHabit(id);
           }}
+        />
+
+        <HabitWidgetSettingsModal
+          open={widgetSettingsHabit != null}
+          habit={widgetSettingsHabit}
+          saving={widgetSettingsSaving}
+          onClose={() => setWidgetSettingsHabit(null)}
+          onSave={handleSaveWidgetSettings}
         />
 
         <AddHabitModal
@@ -142,9 +188,29 @@ export default function App() {
           onClose={() => setAddModalOpen(false)}
           onAdd={handleAdd}
         />
+
+        <ChecklistModal
+          open={checklistOpen}
+          loading={checklistLoading}
+          saving={checklistSaving}
+          habits={checklistHabits}
+          productivityScore={checklistProductivity}
+          wellbeingScore={checklistWellbeing}
+          moodScore={checklistMood}
+          onClose={() => setChecklistOpen(false)}
+          onToggleHabit={toggleChecklistHabit}
+          onProductivityChange={setChecklistProductivity}
+          onWellbeingChange={setChecklistWellbeing}
+          onMoodChange={setChecklistMood}
+          onSubmit={() => void saveChecklist()}
+        />
       </div>
 
-      <BottomNav onAdd={() => setAddModalOpen(true)} onStats={() => void openStats()} />
+      <BottomNav
+        onChecklist={() => void openChecklist()}
+        onAdd={() => setAddModalOpen(true)}
+        onStats={() => void openStats()}
+      />
 
       <Toaster containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
     </>

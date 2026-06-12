@@ -11,9 +11,11 @@ const (
 
 // ProductivityPoint — точка на графике.
 type ProductivityPoint struct {
-	Date    string `json:"date"`    // YYYY-MM-DD
-	Score   *int   `json:"score"`   // null если нет оценки
-	IsToday bool   `json:"is_today"`
+	Date            string `json:"date"` // YYYY-MM-DD
+	Score           *int   `json:"score"`
+	WellbeingScore  *int   `json:"wellbeing_score,omitempty"`
+	MoodScore       *int   `json:"mood_score,omitempty"`
+	IsToday         bool   `json:"is_today"`
 }
 
 // MonthOption — месяц для селекта.
@@ -31,9 +33,11 @@ type ProductivityStatsResponse struct {
 	WeekOffset int                 `json:"week_offset"`
 	From       string              `json:"from"`
 	To         string              `json:"to"`
-	Today      string              `json:"today"`
-	TodayScore *int                `json:"today_score,omitempty"`
-	Points     []ProductivityPoint `json:"points"`
+	Today              string              `json:"today"`
+	TodayScore         *int                `json:"today_score,omitempty"`
+	TodayWellbeing     *int                `json:"today_wellbeing,omitempty"`
+	TodayMood          *int                `json:"today_mood,omitempty"`
+	Points             []ProductivityPoint `json:"points"`
 }
 
 // SaveProductivityRequest — сохранение оценки за сегодня.

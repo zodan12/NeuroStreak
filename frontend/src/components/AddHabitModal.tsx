@@ -1,6 +1,17 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '@/api/client';
+import type { HabitPreset, HabitRecurrence, HabitWidgetConfig } from '@/types';
 import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
+import {
+  DEFAULT_RECURRENCE,
+  RECURRENCE_KIND_OPTIONS,
+  WEEKDAY_LABELS,
+  isRecurrenceValid,
+  recurrenceForKind,
+  recurrencePreview,
+  toggleMonthDay,
+  toggleWeekDay,
+} from '@/utils/recurrence';
 import { ChevronLeftIcon, CloseIcon } from './Icons';
 import './AddHabitModal.css';
 
@@ -10,18 +21,26 @@ const DURATION_PRESETS = [
   { days: 66, label: '66 дней' },
 ] as const;
 
+const INTERVAL_PRESETS = [
+  { days: 2, label: 'Через день' },
+  { days: 3, label: 'Каждые 3 дня' },
+  { days: 7, label: 'Раз в неделю' },
+] as const;
+
 const MIN_DAYS = 1;
 const MAX_DAYS = 365;
+const MIN_INTERVAL = 1;
+const MAX_INTERVAL = 365;
 
 interface AddHabitModalProps {
   open: boolean;
-  presets: string[];
+  presets: HabitPreset[];
   existingTitles: string[];
   onClose: () => void;
-  onAdd: (title: string, totalDays: number) => Promise<void>;
+  onAdd: (title: string, totalDays: number, recurrence: HabitRecurrence, widgetConfig?: HabitWidgetConfig) => Promise<void>;
 }
 
-type Step = 'pick' | 'duration';
+type Step = 'pick' | 'schedule' | 'duration';
 type DurationMode = 'preset' | 'custom';
 type AnimDir = 'forward' | 'back';
 
@@ -38,6 +57,11 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
   const [step, setStep] = useState<Step>('pick');
   const [stepAnim, setStepAnim] = useState<AnimDir>('forward');
   const [pendingTitle, setPendingTitle] = useState('');
+  const [pendingPresetDays, setPendingPresetDays] = useState<number | null>(null);
+  const [pendingWidgetConfig, setPendingWidgetConfig] = useState<HabitWidgetConfig | undefined>(undefined);
+  const [recurrence, setRecurrence] = useState<HabitRecurrence>(DEFAULT_RECURRENCE);
+  const [intervalCustom, setIntervalCustom] = useState('');
+  const [intervalMode, setIntervalMode] = useState<'preset' | 'custom'>('preset');
   const [selectedDays, setSelectedDays] = useState(66);
   const [durationMode, setDurationMode] = useState<DurationMode>('preset');
   const [customDays, setCustomDays] = useState('');
@@ -50,6 +74,11 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
       setStep('pick');
       setStepAnim('forward');
       setPendingTitle('');
+      setPendingPresetDays(null);
+      setPendingWidgetConfig(undefined);
+      setRecurrence(DEFAULT_RECURRENCE);
+      setIntervalCustom('');
+      setIntervalMode('preset');
       setSelectedDays(66);
       setDurationMode('preset');
       setCustomDays('');
@@ -68,8 +97,9 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
     setTab(next);
   };
 
-  const goToDuration = (title: string) => {
-    const trimmed = title.trim();
+  const goToSchedule = (presetOrTitle: HabitPreset | string) => {
+    const preset = typeof presetOrTitle === 'string' ? undefined : presetOrTitle;
+    const trimmed = (preset?.title ?? presetOrTitle).trim();
     if (!trimmed) return;
 
     if (exists(trimmed)) {
@@ -78,21 +108,64 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
     }
 
     setPendingTitle(trimmed);
-    setSelectedDays(66);
+    setPendingPresetDays(preset?.total_days ?? null);
+    setPendingWidgetConfig(preset?.widget_config);
+    setRecurrence(preset?.recurrence ?? DEFAULT_RECURRENCE);
+    setIntervalCustom('');
+    setIntervalMode('preset');
+    setStepAnim('forward');
+    setStep('schedule');
+  };
+
+  const goToDuration = () => {
+    setSelectedDays(pendingPresetDays ?? 66);
     setDurationMode('preset');
-    setCustomDays('');
+    setCustomDays(pendingPresetDays ? String(pendingPresetDays) : '');
     setStepAnim('forward');
     setStep('duration');
   };
 
-  const goBackToPick = () => {
+  const goBackFromDuration = () => {
+    setStepAnim('back');
+    setStep('schedule');
+  };
+
+  const goBackFromSchedule = () => {
     setStepAnim('back');
     setStep('pick');
   };
 
   const handleCustomSubmit = (e: FormEvent) => {
     e.preventDefault();
-    goToDuration(custom);
+    goToSchedule(custom);
+  };
+
+  const selectRecurrenceKind = (kind: HabitRecurrence['kind']) => {
+    const next = recurrenceForKind(kind);
+    setRecurrence(next);
+    if (kind === 'interval') {
+      setIntervalMode('preset');
+      setIntervalCustom('');
+    }
+  };
+
+  const resolvedIntervalDays = (): number | null => {
+    if (recurrence.kind !== 'interval') return null;
+    if (intervalMode === 'custom') {
+      const n = Number.parseInt(intervalCustom, 10);
+      if (!Number.isFinite(n) || n < MIN_INTERVAL || n > MAX_INTERVAL) return null;
+      return n;
+    }
+    return recurrence.interval_days ?? 2;
+  };
+
+  const effectiveRecurrence = (): HabitRecurrence => {
+    if (recurrence.kind !== 'interval') return recurrence;
+    const days = resolvedIntervalDays();
+    return {
+      ...recurrence,
+      interval_days: days ?? recurrence.interval_days ?? 2,
+    };
   };
 
   const resolvedDays = (): number | null => {
@@ -107,11 +180,12 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
   const handleCreate = async () => {
     if (saving) return;
     const days = resolvedDays();
-    if (!days || !pendingTitle) return;
+    const rec = effectiveRecurrence();
+    if (!days || !pendingTitle || !isRecurrenceValid(rec)) return;
 
     setSaving(true);
     try {
-      await onAdd(pendingTitle, days);
+      await onAdd(pendingTitle, days, rec, pendingWidgetConfig);
       onClose();
     } catch (err) {
       if (err instanceof ApiError && err.isHabitDuplicate) {
@@ -131,7 +205,19 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
     durationMode === 'custom' &&
     customDays.trim() !== '' &&
     resolvedDays() === null;
+  const intervalCustomInvalid =
+    recurrence.kind === 'interval' &&
+    intervalMode === 'custom' &&
+    intervalCustom.trim() !== '' &&
+    resolvedIntervalDays() === null;
+  const canProceedSchedule = isRecurrenceValid(effectiveRecurrence());
   const canCreate = resolvedDays() !== null && !saving;
+
+  const stepTitle =
+    step === 'pick' ? 'Новая привычка' : step === 'schedule' ? 'Периодичность' : 'Длительность';
+
+  const handleBack =
+    step === 'duration' ? goBackFromDuration : step === 'schedule' ? goBackFromSchedule : undefined;
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="add-habit-title">
@@ -141,11 +227,11 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
         <div className="glass-sheet-content">
           <div className="modal__header">
             <div className="modal__header-main">
-              {step === 'duration' && (
+              {step !== 'pick' && (
                 <button
                   type="button"
                   className="modal__back glass-pill"
-                  onClick={goBackToPick}
+                  onClick={handleBack}
                   aria-label="Назад"
                 >
                   <ChevronLeftIcon />
@@ -153,9 +239,9 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
               )}
               <div>
                 <h2 id="add-habit-title" className="modal__title glass-title">
-                  {step === 'pick' ? 'Новая привычка' : 'Длительность'}
+                  {stepTitle}
                 </h2>
-                {step === 'duration' && (
+                {step !== 'pick' && (
                   <p className="modal__subtitle">{pendingTitle}</p>
                 )}
               </div>
@@ -187,17 +273,17 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
               <div key={tab} className={`modal__tab-panel ${tabPanelClass(tabAnim)}`}>
                 {tab === 'presets' ? (
                   <ul className="modal__list">
-                    {presets.map((title) => {
-                      const taken = exists(title);
+                    {presets.map((preset) => {
+                      const taken = exists(preset.title);
                       return (
-                        <li key={title}>
+                        <li key={preset.id}>
                           <button
                             type="button"
                             className="modal__preset glass-inset glass-inset--interactive"
                             disabled={taken || saving}
-                            onClick={() => goToDuration(title)}
+                            onClick={() => goToSchedule(preset)}
                           >
-                            <span>{title}</span>
+                            <span>{preset.title}</span>
                             {taken && <span className="modal__preset-badge">Добавлено</span>}
                           </button>
                         </li>
@@ -229,6 +315,186 @@ export function AddHabitModal({ open, presets, existingTitles, onClose, onAdd }:
                 )}
               </div>
             </>
+          ) : step === 'schedule' ? (
+            <div key="schedule" className={`modal__schedule-panel ${tabPanelClass(stepAnim)}`}>
+              <div className="modal__schedule">
+                <p className="modal__schedule-intro">
+                  Как часто вы хотите выполнять эту привычку?
+                </p>
+
+                <div className="modal__schedule-kinds">
+                  {RECURRENCE_KIND_OPTIONS.map(({ kind, title, hint }) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      className={`modal__schedule-kind glass-inset glass-inset--interactive ${
+                        recurrence.kind === kind ? 'modal__schedule-kind--active' : ''
+                      }`}
+                      onClick={() => selectRecurrenceKind(kind)}
+                    >
+                      <span className="modal__schedule-kind-title">{title}</span>
+                      <span className="modal__schedule-kind-hint">{hint}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {recurrence.kind === 'weekly_fixed' && (
+                  <div className="modal__schedule-detail">
+                    <p className="modal__schedule-detail-label">Дни недели</p>
+                    <div className="modal__chip-row">
+                      {WEEKDAY_LABELS.map((label, i) => {
+                        const day = i + 1;
+                        const active = recurrence.week_days?.includes(day);
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            className={`modal__chip glass-segment ${active ? 'glass-segment--active accent-gradient' : ''}`}
+                            onClick={() =>
+                              setRecurrence((r) => ({
+                                ...r,
+                                week_days: toggleWeekDay(r.week_days ?? [], day),
+                              }))
+                            }
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {recurrence.kind === 'monthly_fixed' && (
+                  <div className="modal__schedule-detail">
+                    <p className="modal__schedule-detail-label">Числа месяца</p>
+                    <div className="modal__month-grid">
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                        const active = recurrence.month_days?.includes(day);
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            className={`modal__month-chip glass-segment ${active ? 'glass-segment--active accent-gradient' : ''}`}
+                            onClick={() =>
+                              setRecurrence((r) => ({
+                                ...r,
+                                month_days: toggleMonthDay(r.month_days ?? [], day),
+                              }))
+                            }
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {recurrence.kind === 'interval' && (
+                  <div className="modal__schedule-detail">
+                    <p className="modal__schedule-detail-label">Интервал</p>
+                    <div className="modal__chip-row modal__chip-row--wrap">
+                      {INTERVAL_PRESETS.map(({ days, label }) => (
+                        <button
+                          key={days}
+                          type="button"
+                          className={`modal__chip glass-segment ${
+                            intervalMode === 'preset' && recurrence.interval_days === days
+                              ? 'glass-segment--active accent-gradient'
+                              : ''
+                          }`}
+                          onClick={() => {
+                            setIntervalMode('preset');
+                            setIntervalCustom('');
+                            setRecurrence((r) => ({ ...r, interval_days: days }));
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className={`modal__duration-custom-toggle glass-inset glass-inset--interactive ${
+                        intervalMode === 'custom' ? 'modal__duration-custom-toggle--active' : ''
+                      }`}
+                      onClick={() => setIntervalMode('custom')}
+                    >
+                      Своё значение
+                    </button>
+                    {intervalMode === 'custom' && (
+                      <div className="modal__duration-custom-field">
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={MIN_INTERVAL}
+                          max={MAX_INTERVAL}
+                          className="modal__input glass-inset glass-inset--field"
+                          placeholder={`От ${MIN_INTERVAL} до ${MAX_INTERVAL} дней`}
+                          value={intervalCustom}
+                          onChange={(e) => setIntervalCustom(e.target.value.replace(/\D/g, ''))}
+                          autoFocus
+                        />
+                        {intervalCustomInvalid && (
+                          <p className="modal__error">
+                            Укажите число от {MIN_INTERVAL} до {MAX_INTERVAL}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <label className="modal__schedule-check glass-inset">
+                      <input
+                        type="checkbox"
+                        checked={recurrence.interval_shift ?? true}
+                        onChange={(e) =>
+                          setRecurrence((r) => ({ ...r, interval_shift: e.target.checked }))
+                        }
+                      />
+                      <span>Сдвигать интервал после выполнения</span>
+                    </label>
+                  </div>
+                )}
+
+                {recurrence.kind === 'weekly_quota' && (
+                  <div className="modal__schedule-detail">
+                    <p className="modal__schedule-detail-label">Сколько раз в неделю</p>
+                    <div className="modal__chip-row">
+                      {Array.from({ length: 7 }, (_, i) => i + 1).map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          className={`modal__chip modal__chip--quota glass-segment ${
+                            recurrence.weekly_target === n ? 'glass-segment--active accent-gradient' : ''
+                          }`}
+                          onClick={() =>
+                            setRecurrence((r) => ({ ...r, weekly_target: n }))
+                          }
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="modal__schedule-detail-note">
+                      Выполняйте в любые дни — главное уложиться в норму за неделю.
+                    </p>
+                  </div>
+                )}
+
+                <p className="modal__schedule-preview">
+                  {recurrencePreview(effectiveRecurrence())}
+                </p>
+
+                <button
+                  type="button"
+                  className="modal__submit glass-cta accent-gradient"
+                  disabled={!canProceedSchedule || saving}
+                  onClick={goToDuration}
+                >
+                  Далее
+                </button>
+              </div>
+            </div>
           ) : (
             <div key="duration" className={`modal__duration-panel ${tabPanelClass(stepAnim)}`}>
             <div className="modal__duration">

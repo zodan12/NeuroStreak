@@ -30,9 +30,12 @@ func NewServer(
 	habitSvc := miniapp.NewHabitsService(users, habits)
 	prodSvc := miniapp.NewProductivityService(users, productivity, tp)
 
+	checklistSvc := miniapp.NewChecklistService(users, habits, productivity, tp)
+
 	userH := handler.NewUserHandler(userSvc)
 	habitH := handler.NewHabitHandler(habitSvc)
 	prodH := handler.NewProductivityHandler(prodSvc)
+	checklistH := handler.NewChecklistHandler(checklistSvc)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
@@ -45,13 +48,18 @@ func NewServer(
 	api.HandleFunc("GET /api/v1/users/me", userH.Me)
 	api.HandleFunc("GET /api/v1/habits", habitH.List)
 	api.HandleFunc("GET /api/v1/habits/presets", habitH.Presets)
+	api.HandleFunc("GET /api/v1/habits/life-alerts", habitH.LifeAlerts)
+	api.HandleFunc("POST /api/v1/habits/life-alerts/dismiss", habitH.DismissLifeAlerts)
 	api.HandleFunc("GET /api/v1/habits/{id}", habitH.Get)
 	api.HandleFunc("POST /api/v1/habits", habitH.Create)
 	api.HandleFunc("PUT /api/v1/habits/{id}", habitH.Update)
+	api.HandleFunc("PATCH /api/v1/habits/{id}/widget/today", habitH.UpdateWidgetProgress)
 	api.HandleFunc("DELETE /api/v1/habits/{id}", habitH.Delete)
 	api.HandleFunc("GET /api/v1/productivity/months", prodH.Months)
 	api.HandleFunc("GET /api/v1/productivity/stats", prodH.Stats)
 	api.HandleFunc("POST /api/v1/productivity/today", prodH.SaveToday)
+	api.HandleFunc("GET /api/v1/checklist/today", checklistH.Today)
+	api.HandleFunc("POST /api/v1/checklist/today", checklistH.SaveToday)
 
 	protected := middleware.TelegramAuth(cfg)(api)
 	mux.Handle("/api/", protected)

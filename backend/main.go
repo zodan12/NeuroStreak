@@ -83,6 +83,7 @@ func main() {
 	morning := daily.NewSendMorningStatsUseCase(userRepo, habitRepo, notifier, tp, "🌟 Держи мотивацию сегодня!")
 	evening := daily.NewSendEveningCheckInUseCase(userRepo, habitRepo, notifier, tp)
 	pendingProcessor := daily.NewProcessPendingCheckinsUseCase(habitRepo, notifier, tp)
+	missedHabits := daily.NewProcessMissedHabitsUseCase(userRepo, habitRepo, tp)
 	showHabits := daily.NewShowHabitsUseCase(userRepo, habitRepo, notifier)
 
 	// Инициализируем cron scheduler
@@ -102,6 +103,11 @@ func main() {
 	_, _ = c.AddFunc("@every 1m", func() {
 		if err := pendingProcessor.Execute(); err != nil {
 			pkglog.L.Errorf("pending processor error: %v", err)
+		}
+	})
+	_, _ = c.AddFunc("@every 1m", func() {
+		if err := missedHabits.Execute(); err != nil {
+			pkglog.L.Errorf("missed habits processor error: %v", err)
 		}
 	})
 

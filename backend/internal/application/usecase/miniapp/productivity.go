@@ -86,30 +86,50 @@ func (s *ProductivityService) GetStats(telegramID int64, period dto.Productivity
 	if err != nil {
 		return dto.ProductivityStatsResponse{}, err
 	}
-	byDate := make(map[string]int, len(records))
+	byDate := make(map[string]*entity.DailyProductivity, len(records))
 	for _, r := range records {
-		byDate[r.RatingDate().Format("2006-01-02")] = r.Score().Int()
+		byDate[r.RatingDate().Format("2006-01-02")] = r
 	}
 
 	points := make([]dto.ProductivityPoint, 0)
 	for d := from; !d.After(to); d = d.AddDate(0, 0, 1) {
 		ds := d.Format("2006-01-02")
-		var score *int
-		if v, ok := byDate[ds]; ok {
-			score = &v
+		var score, wellbeing, mood *int
+		if rec, ok := byDate[ds]; ok {
+			sc := rec.Score().Int()
+			score = &sc
+			if rec.Wellbeing() != nil {
+				w := *rec.Wellbeing()
+				wellbeing = &w
+			}
+			if rec.Mood() != nil {
+				m := *rec.Mood()
+				mood = &m
+			}
 		}
 		points = append(points, dto.ProductivityPoint{
-			Date:    ds,
-			Score:   score,
-			IsToday: ds == today.Format("2006-01-02"),
+			Date:           ds,
+			Score:          score,
+			WellbeingScore: wellbeing,
+			MoodScore:      mood,
+			IsToday:        ds == today.Format("2006-01-02"),
 		})
 	}
 
 	// Оценка за сегодня — всегда отдельно, даже если сегодня вне выбранного диапазона.
-	var todayScore *int
+	var todayScore, todayWellbeing, todayMood *int
 	todayKey := today.Format("2006-01-02")
-	if v, ok := byDate[todayKey]; ok {
-		todayScore = &v
+	if rec, ok := byDate[todayKey]; ok {
+		sc := rec.Score().Int()
+		todayScore = &sc
+		if rec.Wellbeing() != nil {
+			w := *rec.Wellbeing()
+			todayWellbeing = &w
+		}
+		if rec.Mood() != nil {
+			m := *rec.Mood()
+			todayMood = &m
+		}
 	} else {
 		todayRecord, err := s.productivity.GetByUserAndDate(user.ID(), today)
 		if err != nil {
@@ -118,19 +138,29 @@ func (s *ProductivityService) GetStats(telegramID int64, period dto.Productivity
 		if todayRecord != nil {
 			sc := todayRecord.Score().Int()
 			todayScore = &sc
+			if todayRecord.Wellbeing() != nil {
+				w := *todayRecord.Wellbeing()
+				todayWellbeing = &w
+			}
+			if todayRecord.Mood() != nil {
+				m := *todayRecord.Mood()
+				todayMood = &m
+			}
 		}
 	}
 
 	return dto.ProductivityStatsResponse{
-		Period:     period,
-		Year:       respYear,
-		Month:      respMonth,
-		WeekOffset: weekOffset,
-		From:       from.Format("2006-01-02"),
-		To:         to.Format("2006-01-02"),
-		Today:      today.Format("2006-01-02"),
-		TodayScore: todayScore,
-		Points:     points,
+		Period:         period,
+		Year:           respYear,
+		Month:          respMonth,
+		WeekOffset:     weekOffset,
+		From:           from.Format("2006-01-02"),
+		To:             to.Format("2006-01-02"),
+		Today:          today.Format("2006-01-02"),
+		TodayScore:     todayScore,
+		TodayWellbeing: todayWellbeing,
+		TodayMood:      todayMood,
+		Points:         points,
 	}, nil
 }
 

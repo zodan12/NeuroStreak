@@ -14,9 +14,9 @@ const (
 	maxHabitTotalDays     = 365
 )
 
-func habitToResponse(h *entity.Habit, now time.Time) dto.HabitResponse {
+func habitToResponse(h *entity.Habit, now time.Time, loc *time.Location) dto.HabitResponse {
 	h.RestoreLives(now)
-	days := h.DaysPassed(now)
+	days := h.DaysPassed(loc)
 	if h.Lives().Count <= 0 {
 		days = 0
 	}
@@ -25,15 +25,38 @@ func habitToResponse(h *entity.Habit, now time.Time) dto.HabitResponse {
 		totalDays = defaultHabitTotalDays
 	}
 	progress := valueobject.NewProgress(days, totalDays)
+	rec := h.Recurrence().Normalized()
+	widgetCfg := h.WidgetConfig().Normalized()
+	lives := h.Lives()
+	today := dateOnlyLocal(now.In(loc))
+	dueToday := h.IsDueOnCalendarDay(today, loc)
+	completedToday := h.IsCompletedOnCalendarDay(today, loc)
+	d, hh, mm, restoreActive := lives.CountdownToRestore(now)
+	var restoreAt string
+	if t := lives.NextRestoreAt(now); t != nil {
+		restoreAt = t.UTC().Format(time.RFC3339)
+	}
 	return dto.HabitResponse{
-		ID:          string(h.ID()),
-		Title:       h.Title(),
-		Description: h.Description(),
-		Lives:       h.Lives().Count,
-		DaysPassed:  days,
-		TotalDays:   totalDays,
-		Percent:     progress.Percent(),
-		Archived:    h.IsArchived(),
+		ID:              string(h.ID()),
+		Title:           h.Title(),
+		Description:     h.Description(),
+		Lives:           lives.Count,
+		DaysPassed:      days,
+		TotalDays:       totalDays,
+		Percent:         progress.Percent(),
+		Archived:        h.IsArchived(),
+		Recurrence:      dto.RecurrenceToDTO(rec),
+		RecurrenceLabel: rec.LabelRu(),
+		DueToday:        dueToday,
+		CompletedToday:  completedToday,
+		WidgetConfig:    dto.WidgetConfigToDTO(widgetCfg),
+		LifeRestore: dto.LifeRestoreInfo{
+			Active:    restoreActive,
+			RestoreAt: restoreAt,
+			Days:      d,
+			Hours:     hh,
+			Minutes:   mm,
+		},
 	}
 }
 

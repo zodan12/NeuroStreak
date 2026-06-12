@@ -1,14 +1,34 @@
 import { create } from 'zustand';
 import { api, ApiError } from '@/api/client';
-import type { Habit, MonthOption, ProductivityPeriod, ProductivityStats, UserProfile } from '@/types';
-import { showErrorToast, showHabitDeletedToast, showProgressSavedToast, showScoreUpdatedToast } from '@/utils/toast';
+import type {
+  ChecklistHabitItem,
+  Habit,
+  HabitPreset,
+  HabitRecurrence,
+  HabitWidgetConfig,
+  MonthOption,
+  ProductivityPeriod,
+  ProductivityStats,
+  UpdateHabitWidgetProgressRequest,
+  UserProfile,
+} from '@/types';
+import { showChecklistSavedToast, showErrorToast, showHabitDeletedToast, showLifeBurnToast, showProgressSavedToast, showScoreUpdatedToast } from '@/utils/toast';
+
+interface ChecklistDraftHabit extends ChecklistHabitItem {}
 
 interface AppState {
   user: UserProfile | null;
   habits: Habit[];
-  presets: string[];
+  presets: HabitPreset[];
   loading: boolean;
   addModalOpen: boolean;
+  checklistOpen: boolean;
+  checklistLoading: boolean;
+  checklistSaving: boolean;
+  checklistHabits: ChecklistDraftHabit[];
+  checklistProductivity: number;
+  checklistWellbeing: number;
+  checklistMood: number;
   statsOpen: boolean;
   rateOpen: boolean;
   statsLoading: boolean;
@@ -22,6 +42,13 @@ interface AppState {
   selectedHabitId: string | null;
   boot: () => Promise<void>;
   setAddModalOpen: (open: boolean) => void;
+  openChecklist: () => Promise<void>;
+  setChecklistOpen: (open: boolean) => void;
+  toggleChecklistHabit: (id: string) => void;
+  setChecklistProductivity: (score: number) => void;
+  setChecklistWellbeing: (score: number) => void;
+  setChecklistMood: (score: number) => void;
+  saveChecklist: () => Promise<void>;
   setStatsOpen: (open: boolean) => void;
   setRateOpen: (open: boolean) => void;
   setStatsPeriod: (period: ProductivityPeriod) => void;
@@ -31,11 +58,12 @@ interface AppState {
   fetchStats: () => Promise<void>;
   saveTodayScore: (score: number, options?: { edit?: boolean }) => Promise<void>;
   fetchHabits: () => Promise<void>;
-  addHabit: (title: string, totalDays: number) => Promise<void>;
+  addHabit: (title: string, totalDays: number, recurrence: HabitRecurrence, widgetConfig?: HabitWidgetConfig) => Promise<void>;
   removeHabit: (id: string) => Promise<void>;
   setSelectedHabitId: (id: string | null) => void;
   loadHabit: (id: string) => Promise<Habit>;
-  updateHabitDetails: (id: string, title: string, description: string) => Promise<void>;
+  updateHabitDetails: (id: string, title: string, description: string, widgetConfig?: HabitWidgetConfig) => Promise<void>;
+  updateHabitWidgetToday: (id: string, data: UpdateHabitWidgetProgressRequest) => Promise<void>;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -44,6 +72,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   presets: [],
   loading: true,
   addModalOpen: false,
+  checklistOpen: false,
+  checklistLoading: false,
+  checklistSaving: false,
+  checklistHabits: [],
+  checklistProductivity: 0,
+  checklistWellbeing: 0,
+  checklistMood: 0,
   statsOpen: false,
   rateOpen: false,
   statsLoading: false,
@@ -56,6 +91,89 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedHabitId: null,
 
   setAddModalOpen: (open) => set({ addModalOpen: open }),
+  setChecklistOpen: (open) => set({ checklistOpen: open }),
+
+  openChecklist: async () => {
+    set({ checklistOpen: true, checklistLoading: true });
+    try {
+      const data = await api.getChecklistToday();
+      set({
+        checklistHabits: data.habits,
+        checklistProductivity: data.productivity_score ?? 0,
+        checklistWellbeing: data.wellbeing_score ?? 0,
+        checklistMood: data.mood_score ?? 0,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Не удалось загрузить чек-лист. Запустите backend (порт 8080).';
+      showErrorToast(msg);
+      set({ checklistOpen: false });
+    } finally {
+      set({ checklistLoading: false });
+    }
+  },
+
+  toggleChecklistHabit: (id) => {
+    set({
+      checklistHabits: get().checklistHabits.map((h) =>
+        h.id === id ? { ...h, completed_today: !h.completed_today } : h,
+      ),
+    });
+  },
+
+  setChecklistProductivity: (score) => set({ checklistProductivity: score }),
+  setChecklistWellbeing: (score) => set({ checklistWellbeing: score }),
+  setChecklistMood: (score) => set({ checklistMood: score }),
+
+  saveChecklist: async () => {
+    const {
+      checklistHabits,
+      checklistProductivity,
+      checklistWellbeing,
+      checklistMood,
+    } = get();
+    if (checklistProductivity < 1 || checklistWellbeing < 1 || checklistMood < 1) return;
+
+    set({ checklistSaving: true });
+    try {
+      await api.saveChecklistToday({
+        completed_habit_ids: checklistHabits.filter((h) => h.completed_today).map((h) => h.id),
+        productivity_score: checklistProductivity,
+        wellbeing_score: checklistWellbeing,
+        mood_score: checklistMood,
+      });
+      set({
+        checklistOpen: false,
+        todayRatedScore: checklistProductivity,
+      });
+      showChecklistSavedToast();
+      await get().fetchHabits();
+      await get().fetchStats();
+      try {
+        const alerts = await api.getLifeAlerts();
+        for (const alert of alerts) {
+          showLifeBurnToast(alert.message);
+        }
+        if (alerts.length > 0) {
+          await api.dismissLifeAlerts(alerts.map((a) => a.id));
+        }
+      } catch {
+        // optional
+      }
+      window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Не удалось сохранить чек-лист';
+      showErrorToast(msg);
+    } finally {
+      set({ checklistSaving: false });
+    }
+  },
+
   setSelectedHabitId: (id) => set({ selectedHabitId: id }),
   setStatsOpen: (open) => set({ statsOpen: open, rateOpen: false }),
   setRateOpen: (open) => set({ rateOpen: open }),
@@ -114,8 +232,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   loadHabit: (id) => api.getHabit(id),
 
-  updateHabitDetails: async (id, title, description) => {
-    const habit = await api.updateHabit(id, { title, description });
+  updateHabitDetails: async (id, title, description, widgetConfig) => {
+    const habit = await api.updateHabit(id, { title, description, widget_config: widgetConfig });
+    set({
+      habits: get().habits.map((h) => (h.id === id ? habit : h)),
+    });
+  },
+
+  updateHabitWidgetToday: async (id, data) => {
+    const habit = await api.updateHabitWidgetToday(id, data);
     set({
       habits: get().habits.map((h) => (h.id === id ? habit : h)),
     });
@@ -129,6 +254,17 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       const [habits, presets] = await Promise.all([api.listHabits(), api.getPresets()]);
       set({ user, habits, presets });
+      try {
+        const alerts = await api.getLifeAlerts();
+        for (const alert of alerts) {
+          showLifeBurnToast(alert.message);
+        }
+        if (alerts.length > 0) {
+          await api.dismissLifeAlerts(alerts.map((a) => a.id));
+        }
+      } catch {
+        // alerts optional
+      }
     } catch (err) {
       const msg =
         err instanceof ApiError
@@ -146,8 +282,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ habits });
   },
 
-  addHabit: async (title, totalDays) => {
-    const habit = await api.createHabit({ title, total_days: totalDays });
+  addHabit: async (title, totalDays, recurrence, widgetConfig) => {
+    const habit = await api.createHabit({ title, total_days: totalDays, recurrence, widget_config: widgetConfig });
     set({ habits: [...get().habits, habit] });
   },
 

@@ -111,3 +111,58 @@ func (h *HabitHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *HabitHandler) LifeAlerts(w http.ResponseWriter, r *http.Request) {
+	tg := middleware.UserFromContext(r.Context())
+	if tg == nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	alerts, err := h.habits.LifeAlerts(tg.ID)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	if alerts == nil {
+		alerts = []dto.LifeAlertResponse{}
+	}
+	writeJSON(w, http.StatusOK, alerts)
+}
+
+func (h *HabitHandler) DismissLifeAlerts(w http.ResponseWriter, r *http.Request) {
+	tg := middleware.UserFromContext(r.Context())
+	if tg == nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	var req dto.DismissLifeAlertsRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	if err := h.habits.DismissLifeAlerts(tg.ID, req.IDs); err != nil {
+		writeError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *HabitHandler) UpdateWidgetProgress(w http.ResponseWriter, r *http.Request) {
+	tg := middleware.UserFromContext(r.Context())
+	if tg == nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	id := r.PathValue("id")
+	var req dto.UpdateHabitWidgetProgressRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	habit, err := h.habits.UpdateWidgetProgress(tg.ID, id, req)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, habit)
+}

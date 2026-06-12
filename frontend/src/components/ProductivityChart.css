@@ -66,7 +66,7 @@
   padding: 40px 0;
 }
 
-/* Быстрая прорисовка линии — только при первом показе */
+/* Быстрая прорисовка линии при открытии графика */
 .chart-wrap--draw .chart-line,
 .chart-wrap--draw .chart-line--underglow {
   stroke-dasharray: var(--stroke-len, 1000);

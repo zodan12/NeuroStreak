@@ -37,7 +37,11 @@ func (r *InMemoryProductivityRepo) Upsert(p *entity.DailyProductivity) error {
 
 	key := productivityKey{userID: p.UserID(), date: dateKey(p.RatingDate())}
 	if existing, ok := r.data[key]; ok {
-		existing.UpdateScore(p.Score(), p.UpdatedAt())
+		if p.Wellbeing() != nil && p.Mood() != nil {
+			existing.UpdateAll(p.Score(), *p.Wellbeing(), *p.Mood(), p.UpdatedAt())
+		} else {
+			existing.UpdateScore(p.Score(), p.UpdatedAt())
+		}
 		return nil
 	}
 	r.next++

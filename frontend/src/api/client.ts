@@ -6,7 +6,12 @@ import type {
   ProductivityStats,
   SaveProductivityRequest,
   SaveProductivityResponse,
+  SaveChecklistRequest,
+  SaveChecklistResponse,
   SyncUserRequest,
+  TodayChecklist,
+  HabitPreset,
+  UpdateHabitWidgetProgressRequest,
   UpdateHabitRequest,
   UserProfile,
 } from '@/types';
@@ -79,7 +84,13 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  getPresets: () => request<string[]>('/api/v1/habits/presets'),
+  updateHabitWidgetToday: (id: string, data: UpdateHabitWidgetProgressRequest) =>
+    request<Habit>(`/api/v1/habits/${id}/widget/today`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  getPresets: () => request<HabitPreset[]>('/api/v1/habits/presets'),
 
   createHabit: (data: CreateHabitRequest) =>
     request<Habit>('/api/v1/habits', {
@@ -89,6 +100,14 @@ export const api = {
 
   deleteHabit: (id: string) =>
     request<void>(`/api/v1/habits/${id}`, { method: 'DELETE' }),
+
+  getLifeAlerts: () => request<import('@/types').LifeAlert[]>('/api/v1/habits/life-alerts'),
+
+  dismissLifeAlerts: (ids: number[]) =>
+    request<void>('/api/v1/habits/life-alerts/dismiss', {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    }),
 
   getProductivityMonths: () =>
     request<ProductivityMonthsResponse>('/api/v1/productivity/months'),
@@ -108,6 +127,14 @@ export const api = {
 
   saveTodayProductivity: (data: SaveProductivityRequest) =>
     request<SaveProductivityResponse>('/api/v1/productivity/today', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  getChecklistToday: () => request<TodayChecklist>('/api/v1/checklist/today'),
+
+  saveChecklistToday: (data: SaveChecklistRequest) =>
+    request<SaveChecklistResponse>('/api/v1/checklist/today', {
       method: 'POST',
       body: JSON.stringify(data),
     }),

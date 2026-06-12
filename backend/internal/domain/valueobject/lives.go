@@ -31,8 +31,42 @@ func (l Lives) CanRestore(now time.Time) int {
 	if l.Count >= MaxLives {
 		return 0
 	}
-	days := int(now.Sub(l.LastUpdateDate).Hours() / 24)
+	days := int(now.UTC().Sub(l.LastUpdateDate).Hours() / 24)
 	return days / 7
+}
+
+const lifeRestorePeriod = 7 * 24 * time.Hour
+
+// NextRestoreAt — когда восстановится следующая жизнь (nil если уже полные).
+func (l Lives) NextRestoreAt(now time.Time) *time.Time {
+	if l.Count >= MaxLives {
+		return nil
+	}
+	next := l.LastUpdateDate.Add(lifeRestorePeriod)
+	if !now.UTC().Before(next) {
+		return nil
+	}
+	t := next.UTC()
+	return &t
+}
+
+// CountdownToRestore — оставшееся время до следующей жизни.
+func (l Lives) CountdownToRestore(now time.Time) (days, hours, minutes int, active bool) {
+	if l.Count >= MaxLives {
+		return 0, 0, 0, false
+	}
+	next := l.LastUpdateDate.Add(lifeRestorePeriod)
+	if !now.UTC().Before(next) {
+		return 0, 0, 0, false
+	}
+	rem := next.Sub(now.UTC())
+	if rem < 0 {
+		rem = 0
+	}
+	days = int(rem.Hours()) / 24
+	hours = int(rem.Hours()) % 24
+	minutes = int(rem.Minutes()) % 60
+	return days, hours, minutes, true
 }
 
 // Restore применяет восстановление жизней и обновляет LastUpdateDate соответствующим образом.

@@ -1,19 +1,21 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '@/api/client';
 import type { Habit } from '@/types';
-import { showDuplicateHabitToast, showErrorToast } from '@/utils/toast';
-import { CloseIcon } from './Icons';
+import { showDuplicateHabitToast, showErrorToast, showLifeRestoreToast } from '@/utils/toast';
+import { CloseIcon, SettingsIcon } from './Icons';
+import { HabitLivesControl, formatLifeRestore } from './HabitLivesControl';
 import './HabitDetailModal.css';
 
 interface HabitDetailModalProps {
   habitId: string | null;
   onClose: () => void;
   onLoad: (id: string) => Promise<Habit>;
-  onSave: (id: string, title: string, description: string) => Promise<void>;
+  onSave: (id: string, title: string, description: string, widgetConfig?: Habit['widget_config']) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onOpenWidgetSettings: (habit: Habit) => void;
 }
 
-export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }: HabitDetailModalProps) {
+export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete, onOpenWidgetSettings }: HabitDetailModalProps) {
   const [habit, setHabit] = useState<Habit | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -84,9 +86,21 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
         <div className="glass-sheet-content">
         <div className="habit-detail__header">
           <h2 id="habit-detail-title" className="glass-title">Привычка</h2>
-          <button type="button" className="habit-detail__close glass-pill" onClick={onClose} aria-label="Закрыть">
-            <CloseIcon />
-          </button>
+          <div className="habit-detail__header-actions">
+            <button
+              type="button"
+              className="habit-detail__settings"
+              aria-label="Настройки"
+              onClick={() => {
+                if (habit) onOpenWidgetSettings(habit);
+              }}
+            >
+              <SettingsIcon size={18} />
+            </button>
+            <button type="button" className="habit-detail__close glass-pill" onClick={onClose} aria-label="Закрыть">
+              <CloseIcon />
+            </button>
+          </div>
         </div>
 
         {loading || !habit ? (
@@ -115,6 +129,27 @@ export function HabitDetailModal({ habitId, onClose, onLoad, onSave, onDelete }:
                 maxLength={2000}
               />
             </label>
+
+            <div className="habit-detail__lives-row">
+              <HabitLivesControl
+                lives={habit.lives}
+                lifeRestore={habit.life_restore}
+                size={28}
+                onRestoreInfo={() => {
+                  const r = habit.life_restore;
+                  if (r?.active) {
+                    showLifeRestoreToast(r.days, r.hours, r.minutes);
+                  }
+                }}
+              />
+              <span className="habit-detail__lives-hint">
+                {habit.lives >= 2
+                  ? 'Полный запас жизней'
+                  : habit.life_restore?.active
+                    ? `Восстановление через ${formatLifeRestore(habit.life_restore)}`
+                    : 'Жизнь скоро восстановится'}
+              </span>
+            </div>
 
             <div className="habit-detail__progress">
               <span>

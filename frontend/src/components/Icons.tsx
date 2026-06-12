@@ -24,6 +24,20 @@ export function PlusIcon({ size = 28, className, strokeWidth = 2.2 }: IconProps)
   );
 }
 
+export function CheckIcon({ size = 24, className, strokeWidth = 2.4 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <path
+        d="M5 12.5 9.5 17 19 7"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CalendarIcon({ size = 22, className, strokeWidth = 2 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
@@ -179,20 +193,6 @@ export function WarningIcon({ size = 20, className }: IconProps) {
   );
 }
 
-export function CheckIcon({ size = 18, className }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
-      <path
-        d="M8 12.5 10.5 15 16 9"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function PencilIcon({ size = 20, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
@@ -207,6 +207,25 @@ export function PencilIcon({ size = 20, className }: IconProps) {
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SettingsIcon({ size = 20, className, strokeWidth = 1.8 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path
+        d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+      />
+      <path
+        d="M19.4 13.5a1.1 1.1 0 0 0 .22 1.21l.04.04a1.8 1.8 0 1 1-2.55 2.55l-.04-.04a1.1 1.1 0 0 0-1.21-.22 1.1 1.1 0 0 0-.66 1.01V18.2a1.8 1.8 0 1 1-3.6 0v-.06a1.1 1.1 0 0 0-.72-1.03 1.1 1.1 0 0 0-1.21.22l-.04.04a1.8 1.8 0 1 1-2.55-2.55l.04-.04a1.1 1.1 0 0 0 .22-1.21 1.1 1.1 0 0 0-1.01-.66H5.8a1.8 1.8 0 1 1 0-3.6h.06a1.1 1.1 0 0 0 1.03-.72 1.1 1.1 0 0 0-.22-1.21l-.04-.04a1.8 1.8 0 1 1 2.55-2.55l.04.04a1.1 1.1 0 0 0 1.21.22h.02a1.1 1.1 0 0 0 .64-1.01V5.8a1.8 1.8 0 1 1 3.6 0v.06a1.1 1.1 0 0 0 .66 1.01h.02a1.1 1.1 0 0 0 1.21-.22l.04-.04a1.8 1.8 0 0 1 2.55 2.55l-.04.04a1.1 1.1 0 0 0-.22 1.21v.02a1.1 1.1 0 0 0 1.01.64h.06a1.8 1.8 0 1 1 0 3.6h-.06a1.1 1.1 0 0 0-1.01.66Z"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

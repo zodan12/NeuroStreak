@@ -10,8 +10,10 @@ import (
 type DailyProductivity struct {
 	id         int64
 	userID     int64
-	ratingDate time.Time // дата в часовом поясе пользователя (00:00)
+	ratingDate time.Time
 	score      valueobject.ProductivityScore
+	wellbeing  *int
+	mood       *int
 	createdAt  time.Time
 	updatedAt  time.Time
 }
@@ -27,12 +29,14 @@ func NewDailyProductivity(userID int64, ratingDate time.Time, score valueobject.
 	}
 }
 
-func RehydrateDailyProductivity(id, userID int64, ratingDate time.Time, score valueobject.ProductivityScore, createdAt, updatedAt time.Time) *DailyProductivity {
+func RehydrateDailyProductivity(id, userID int64, ratingDate time.Time, score valueobject.ProductivityScore, wellbeing, mood *int, createdAt, updatedAt time.Time) *DailyProductivity {
 	return &DailyProductivity{
 		id:         id,
 		userID:     userID,
 		ratingDate: dateOnly(ratingDate),
 		score:      score,
+		wellbeing:  wellbeing,
+		mood:       mood,
 		createdAt:  createdAt.UTC(),
 		updatedAt:  updatedAt.UTC(),
 	}
@@ -47,12 +51,27 @@ func (p *DailyProductivity) ID() int64              { return p.id }
 func (p *DailyProductivity) UserID() int64          { return p.userID }
 func (p *DailyProductivity) RatingDate() time.Time  { return p.ratingDate }
 func (p *DailyProductivity) Score() valueobject.ProductivityScore { return p.score }
-func (p *DailyProductivity) CreatedAt() time.Time   { return p.createdAt }
+func (p *DailyProductivity) Wellbeing() *int                       { return p.wellbeing }
+func (p *DailyProductivity) Mood() *int                            { return p.mood }
+func (p *DailyProductivity) CreatedAt() time.Time                  { return p.createdAt }
 func (p *DailyProductivity) UpdatedAt() time.Time   { return p.updatedAt }
 
 func (p *DailyProductivity) SetID(id int64) { p.id = id }
 
 func (p *DailyProductivity) UpdateScore(score valueobject.ProductivityScore, now time.Time) {
 	p.score = score
+	p.updatedAt = now.UTC()
+}
+
+func (p *DailyProductivity) UpdateWellbeingMood(wellbeing, mood int, now time.Time) {
+	p.wellbeing = &wellbeing
+	p.mood = &mood
+	p.updatedAt = now.UTC()
+}
+
+func (p *DailyProductivity) UpdateAll(score valueobject.ProductivityScore, wellbeing, mood int, now time.Time) {
+	p.score = score
+	p.wellbeing = &wellbeing
+	p.mood = &mood
 	p.updatedAt = now.UTC()
 }

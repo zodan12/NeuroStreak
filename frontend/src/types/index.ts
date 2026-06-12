@@ -1,6 +1,15 @@
 export type {
   UserProfile,
   Habit,
+  HabitRecurrence,
+  HabitWidgetAction,
+  HabitWidgetConfig,
+  HabitWidgetKind,
+  HabitWidgetToday,
+  HabitPreset,
+  LifeAlert,
+  LifeRestoreInfo,
+  RecurrenceKind,
   CreateHabitRequest,
   UpdateHabitRequest,
   SyncUserRequest,
@@ -12,6 +21,11 @@ export type {
   ProductivityMonthsResponse,
   SaveProductivityRequest,
   SaveProductivityResponse,
+  ChecklistHabitItem,
+  TodayChecklist,
+  SaveChecklistRequest,
+  SaveChecklistResponse,
+  UpdateHabitWidgetProgressRequest,
 } from '@shared/types';
 
 export { HABIT_CONFLICT_CODE, ALREADY_RATED_CODE } from '@shared/types';

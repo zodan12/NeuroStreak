@@ -22,12 +22,15 @@ func (r *PostgresProductivityRepository) Upsert(p *entity.DailyProductivity) err
 	date := p.RatingDate().Format("2006-01-02")
 	var id int64
 	err := r.db.QueryRow(
-		`INSERT INTO daily_productivity (user_id, rating_date, score, created_at, updated_at)
-		 VALUES ($1, $2::date, $3, $4, $5)
+		`INSERT INTO daily_productivity (user_id, rating_date, score, wellbeing_score, mood_score, created_at, updated_at)
+		 VALUES ($1, $2::date, $3, $4, $5, $6, $7)
 		 ON CONFLICT (user_id, rating_date) DO UPDATE
-		 SET score = EXCLUDED.score, updated_at = EXCLUDED.updated_at
+		 SET score = EXCLUDED.score,
+		     wellbeing_score = EXCLUDED.wellbeing_score,
+		     mood_score = EXCLUDED.mood_score,
+		     updated_at = EXCLUDED.updated_at
 		 RETURNING id`,
-		p.UserID(), date, p.Score().Int(), p.CreatedAt(), p.UpdatedAt(),
+		p.UserID(), date, p.Score().Int(), intPtrOrNil(p.Wellbeing()), intPtrOrNil(p.Mood()), p.CreatedAt(), p.UpdatedAt(),
 	).Scan(&id)
 	if err != nil {
 		pkglog.L.Errorf("failed to upsert productivity: %v", err)
@@ -39,7 +42,7 @@ func (r *PostgresProductivityRepository) Upsert(p *entity.DailyProductivity) err
 
 func (r *PostgresProductivityRepository) GetByUserAndDate(userID int64, date time.Time) (*entity.DailyProductivity, error) {
 	row := r.db.QueryRow(
-		`SELECT id, user_id, rating_date, score, created_at, updated_at
+		`SELECT id, user_id, rating_date, score, wellbeing_score, mood_score, created_at, updated_at
 		 FROM daily_productivity WHERE user_id = $1 AND rating_date = $2::date`,
 		userID, date.Format("2006-01-02"),
 	)
@@ -48,7 +51,7 @@ func (r *PostgresProductivityRepository) GetByUserAndDate(userID int64, date tim
 
 func (r *PostgresProductivityRepository) ListByUserAndDateRange(userID int64, from, to time.Time) ([]*entity.DailyProductivity, error) {
 	rows, err := r.db.Query(
-		`SELECT id, user_id, rating_date, score, created_at, updated_at
+		`SELECT id, user_id, rating_date, score, wellbeing_score, mood_score, created_at, updated_at
 		 FROM daily_productivity
 		 WHERE user_id = $1 AND rating_date >= $2::date AND rating_date <= $3::date
 		 ORDER BY rating_date ASC`,
@@ -87,8 +90,9 @@ func scanProductivity(row *sql.Row) (*entity.DailyProductivity, error) {
 	var id, userID int64
 	var ratingDate time.Time
 	var score int
+	var wellbeing, mood sql.NullInt64
 	var createdAt, updatedAt time.Time
-	err := row.Scan(&id, &userID, &ratingDate, &score, &createdAt, &updatedAt)
+	err := row.Scan(&id, &userID, &ratingDate, &score, &wellbeing, &mood, &createdAt, &updatedAt)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -96,17 +100,33 @@ func scanProductivity(row *sql.Row) (*entity.DailyProductivity, error) {
 		return nil, pkger.NewRepository("scan failed: %v", err)
 	}
 	sc, _ := valueobject.NewProductivityScore(score)
-	return entity.RehydrateDailyProductivity(id, userID, ratingDate, sc, createdAt, updatedAt), nil
+	return entity.RehydrateDailyProductivity(id, userID, ratingDate, sc, nullIntPtr(wellbeing), nullIntPtr(mood), createdAt, updatedAt), nil
 }
 
 func scanProductivityRow(rows *sql.Rows) (*entity.DailyProductivity, error) {
 	var id, userID int64
 	var ratingDate time.Time
 	var score int
+	var wellbeing, mood sql.NullInt64
 	var createdAt, updatedAt time.Time
-	if err := rows.Scan(&id, &userID, &ratingDate, &score, &createdAt, &updatedAt); err != nil {
+	if err := rows.Scan(&id, &userID, &ratingDate, &score, &wellbeing, &mood, &createdAt, &updatedAt); err != nil {
 		return nil, pkger.NewRepository("scan failed: %v", err)
 	}
 	sc, _ := valueobject.NewProductivityScore(score)
-	return entity.RehydrateDailyProductivity(id, userID, ratingDate, sc, createdAt, updatedAt), nil
+	return entity.RehydrateDailyProductivity(id, userID, ratingDate, sc, nullIntPtr(wellbeing), nullIntPtr(mood), createdAt, updatedAt), nil
+}
+
+func intPtrOrNil(v *int) interface{} {
+	if v == nil {
+		return nil
+	}
+	return *v
+}
+
+func nullIntPtr(v sql.NullInt64) *int {
+	if !v.Valid {
+		return nil
+	}
+	n := int(v.Int64)
+	return &n
 }

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import type { Habit } from '@/types';
-import { HeartFilledIcon, HeartOutlineIcon } from './Icons';
+import type { Habit, UpdateHabitWidgetProgressRequest } from '@/types';
+import { showLifeRestoreToast } from '@/utils/toast';
+import { HabitLivesControl } from './HabitLivesControl';
+import { HabitTrackingWidget } from './HabitTrackingWidget';
 import './HabitCard.css';
 
 interface HabitCardProps {
   habit: Habit;
   onOpen: (id: string) => void;
+  onWidgetAction: (id: string, data: UpdateHabitWidgetProgressRequest) => Promise<void>;
   /** Индекс в списке — задаёт каскадную задержку появления. */
   appearIndex?: number;
 }
 
-export function HabitCard({ habit, onOpen, appearIndex = 0 }: HabitCardProps) {
+export function HabitCard({ habit, onOpen, onWidgetAction, appearIndex = 0 }: HabitCardProps) {
   const fillPercent = habit.lives > 0 ? habit.percent : 0;
 
   const cardDelayMs = Math.min(appearIndex, 6) * 80;
@@ -38,15 +41,24 @@ export function HabitCard({ habit, onOpen, appearIndex = 0 }: HabitCardProps) {
       <span className="glass-edge" aria-hidden />
 
       <div className="habit-card__header">
-        <h2 className="habit-card__title">{habit.title}</h2>
-        <div className="habit-card__hearts" aria-label={`Жизни: ${habit.lives} из 2`}>
-          {Array.from({ length: 2 }).map((_, i) =>
-            i < habit.lives ? (
-              <HeartFilledIcon key={i} size={32} className="habit-card__heart habit-card__heart--alive" />
-            ) : (
-              <HeartOutlineIcon key={i} size={32} className="habit-card__heart habit-card__heart--dead" />
-            ),
+        <div className="habit-card__title-wrap">
+          <h2 className="habit-card__title">{habit.title}</h2>
+          {habit.recurrence_label && habit.recurrence?.kind !== 'daily' && (
+            <p className="habit-card__recurrence">{habit.recurrence_label}</p>
           )}
+        </div>
+        <div className="habit-card__tools">
+          <HabitTrackingWidget habit={habit} onAction={onWidgetAction} />
+          <HabitLivesControl
+            lives={habit.lives}
+            lifeRestore={habit.life_restore}
+            onRestoreInfo={() => {
+              const r = habit.life_restore;
+              if (r?.active) {
+                showLifeRestoreToast(r.days, r.hours, r.minutes);
+              }
+            }}
+          />
         </div>
       </div>
 

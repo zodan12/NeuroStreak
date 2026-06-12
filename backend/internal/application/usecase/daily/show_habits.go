@@ -7,6 +7,7 @@ import (
 	"v2/internal/application/port"
 	"v2/internal/domain/entity"
 	"v2/internal/domain/repository"
+	"v2/internal/domain/valueobject"
 	pkglog "v2/internal/pkg/log"
 )
 
@@ -124,7 +125,7 @@ func (uc *ShowHabitsUseCase) AddUserHabit(telegramID int64, habitID string) erro
 	}
 
 	// Создаём привычку в БД
-	habit, err := entity.NewHabit(user.ID(), habitTitle, 66, time.Now())
+	habit, err := entity.NewHabit(user.ID(), habitTitle, 66, valueobject.DefaultRecurrence(), valueobject.DefaultWidgetConfig(), time.Now())
 	if err != nil {
 		pkglog.L.Errorf("failed to create habit: %v", err)
 		return err
