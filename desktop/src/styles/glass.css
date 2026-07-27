@@ -1,0 +1,268 @@
+/* ============================================================
+ * Glassmorphism — единый стиль «окон» (карточки + модалки + вкладки).
+ * Токены тем — global.css; Cosmos/Pastel — themes.css.
+ * ============================================================ */
+
+/* ---------- Базовая стеклянная поверхность (как карточка привычки) ---------- */
+.glass-surface,
+.glass-modal-sheet {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--surface-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-surface {
+  border-radius: var(--glass-radius);
+}
+
+.glass-surface--round {
+  border-radius: 50%;
+}
+
+.bottom-nav__btn.glass-surface {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+@keyframes glassAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.glass-appear {
+  animation: glassAppear 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes glassSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.glass-sheet-in {
+  animation: glassSheetIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes glassTabIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes glassTabInBack {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.glass-tab-panel {
+  animation: glassTabIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glass-tab-panel--back {
+  animation: glassTabInBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glass-edge {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  border-radius: 1px;
+  background: var(--glass-edge-gradient);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.glass-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.glass-modal-sheet {
+  border-bottom: none;
+  border-radius: var(--glass-radius) var(--glass-radius) 0 0;
+  box-shadow: var(--sheet-shadow);
+}
+
+.glass-modal-sheet > .glass-sheet-content {
+  position: relative;
+  z-index: 3;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 20px 20px calc(24px + var(--safe-bottom));
+}
+
+.glass-inset {
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='cosmos'] .glass-inset {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.glass-inset--field {
+  background: var(--glass-bg-field);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
+  outline: none;
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+[data-theme='cosmos'] .glass-inset--field {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.glass-inset--field::placeholder {
+  color: var(--text-dim);
+}
+
+.glass-inset--field:focus {
+  border-color: var(--glass-border);
+  background: var(--glass-bg-field);
+}
+
+.glass-inset--interactive {
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--glass-radius-inset);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.glass-inset--interactive:hover:not(:disabled),
+.glass-inset--interactive:active:not(:disabled) {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+
+.glass-inset--interactive:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.glass-segment {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+[data-theme='cosmos'] .glass-segment {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.glass-segment:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.glass-segment--active {
+  color: var(--cta-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.glass-pill {
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  color: var(--text-secondary);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.glass-pill:hover:not(:disabled),
+.glass-pill:active:not(:disabled) {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+
+.glass-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.glass-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.glass-subtitle {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.glass-cta {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--glass-radius-inset);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--cta-text);
+  letter-spacing: -0.01em;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.glass-cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.glass-cta:disabled {
+  opacity: 0.5;
+  color: var(--text-muted);
+  background: var(--glass-bg-inset) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-appear,
+  .glass-sheet-in,
+  .glass-tab-panel,
+  .glass-tab-panel--back {
+    animation: none;
+  }
+}

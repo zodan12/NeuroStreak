@@ -1,0 +1,81 @@
+.habit-lives {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.habit-lives--clickable {
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: background 0.2s ease;
+}
+
+.habit-lives--clickable:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.habit-lives--clickable:active {
+  transform: scale(0.97);
+}
+
+.habit-lives__heart--alive {
+  filter: drop-shadow(0 0 6px rgba(255, 90, 120, 0.45));
+}
+
+.habit-lives__heart--dead {
+  opacity: 0.35;
+}
+
+.habit-lives__freeze {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  margin-left: 2px;
+  color: rgba(214, 245, 255, 0.95);
+  border-color: rgba(105, 200, 255, 0.34);
+  background: linear-gradient(135deg, rgba(8, 42, 68, 0.76) 0%, rgba(18, 72, 108, 0.62) 100%);
+  box-shadow:
+    0 0 12px rgba(0, 174, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.habit-lives__freeze-icon {
+  color: #8fe9ff;
+  filter: drop-shadow(0 0 4px rgba(80, 226, 255, 0.6));
+}
+
+.habit-detail__lives-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.habit-detail__lives-hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.habit-detail__freeze-hint {
+  display: block;
+  margin-top: 2px;
+  color: rgba(173, 232, 255, 0.82);
+}

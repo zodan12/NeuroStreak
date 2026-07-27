@@ -1,0 +1,92 @@
+/* Панель fixed (вне .app): чек-лист + «+» по центру, иконки справа */
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 24px calc(16px + var(--safe-bottom));
+  pointer-events: none;
+}
+
+.bottom-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  pointer-events: auto;
+}
+
+.bottom-nav__center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bottom-nav__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bottom-nav__btn {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--text);
+}
+
+.bottom-nav__icon {
+  position: relative;
+  z-index: 3;
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.bottom-nav__add {
+  width: 72px;
+  height: 56px;
+}
+
+.bottom-nav__secondary {
+  width: 56px;
+  height: 56px;
+  color: var(--text);
+}
+
+.bottom-nav__secondary:not([aria-disabled='true']):hover {
+  color: var(--text);
+}
+
+.bottom-nav__secondary[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.bottom-nav__secondary[aria-disabled='true']:hover {
+  transform: none;
+}
+
+.bottom-nav__btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.bottom-nav__center .bottom-nav__btn:active {
+  transform: scale(0.98);
+}
+
+.bottom-nav__center .bottom-nav__btn {
+  pointer-events: auto;
+}

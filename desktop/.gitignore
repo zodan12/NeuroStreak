@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+!release/.gitkeep
+src-tauri/target/
+**/data/
+*.log
+.DS_Store

@@ -1,0 +1,75 @@
+.rate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+}
+
+.rate-modal__sheet {
+  position: relative;
+  width: 100%;
+}
+
+.rate-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rate-modal__header h3 {
+  font-size: 18px;
+}
+
+.rate-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rate-modal__hint {
+  margin-bottom: 8px;
+}
+
+.rate-modal__value {
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255, 149, 0, 0.35));
+}
+
+.rate-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rate-modal__btn {
+  aspect-ratio: 1;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rate-modal__btn--active {
+  color: #1a1000;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.rate-modal__save {
+  /* glass-cta */
+}

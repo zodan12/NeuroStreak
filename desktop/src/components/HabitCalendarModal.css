@@ -1,0 +1,181 @@
+.habit-cal-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 37;
+  display: flex;
+  align-items: flex-end;
+}
+
+.habit-cal-modal__sheet {
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  overflow: hidden;
+}
+
+.habit-cal-modal__content {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.habit-cal-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.habit-cal-modal__header h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.habit-cal-modal__subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.habit-cal-modal__close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.habit-cal-modal__month-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 14px;
+}
+
+.habit-cal-modal__month-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.habit-cal-modal__month-btn:disabled {
+  opacity: 0.35;
+}
+
+.habit-cal-modal__month-label {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.habit-cal-modal__loading {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 48px 16px;
+}
+
+.habit-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.habit-cal__summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.habit-cal__calendar {
+  padding: 12px 10px 14px;
+  border-radius: 16px;
+}
+
+.habit-cal__month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.habit-cal__weekday-head {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(0, 212, 255, 0.55);
+  padding-bottom: 4px;
+}
+
+.habit-cal__cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  aspect-ratio: 1.12 / 1;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.habit-cal__cell--pad {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+}
+
+.habit-cal__cell--done {
+  background: rgba(64, 255, 179, 0.78);
+  border-color: rgba(80, 232, 168, 0.62);
+  box-shadow:
+    0 0 12px rgba(64, 255, 179, 0.34),
+    0 0 4px rgba(0, 232, 176, 0.18);
+}
+
+.habit-cal__cell--today {
+  outline: 1.5px solid rgba(255, 156, 86, 0.75);
+  outline-offset: 0;
+}
+
+.habit-cal__cell--today.habit-cal__cell--done {
+  outline-color: rgba(120, 255, 196, 0.85);
+}
+
+.habit-cal__cell--future {
+  opacity: 0.28;
+}
+
+.habit-cal__day-num {
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.habit-cal__cell--done .habit-cal__day-num {
+  color: var(--text);
+}
+
+@media (min-width: 380px) {
+  .habit-cal__day-num {
+    font-size: 9px;
+  }
+
+  .habit-cal__month-grid {
+    gap: 8px;
+  }
+}

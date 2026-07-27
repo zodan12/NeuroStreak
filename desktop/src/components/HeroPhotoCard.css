@@ -1,0 +1,96 @@
+.hero-photo {
+  width: 100%;
+  height: clamp(180px, 52vw, 300px);
+  flex-shrink: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.hero-photo:focus-visible {
+  outline: 2px solid var(--accent, #00d4ff);
+  outline-offset: 2px;
+}
+
+.hero-photo__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-photo__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.16));
+}
+
+[data-theme='pastel'] .hero-photo__shade {
+  background: linear-gradient(180deg, transparent 62%, rgba(124, 92, 191, 0.08));
+}
+
+.hero-photo--empty {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.hero-photo__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+}
+
+[data-theme='pastel'] .hero-photo__placeholder {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(124, 92, 191, 0.22);
+}
+
+.hero-photo__plus {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 300;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='pastel'] .hero-photo__plus {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(124, 92, 191, 0.15);
+  color: rgba(80, 60, 120, 0.65);
+}
+
+.hero-photo__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+[data-theme='pastel'] .hero-photo__hint {
+  color: rgba(80, 60, 120, 0.72);
+}

@@ -1,0 +1,602 @@
+/* ============================================================
+ * themes.css — Cosmos + Pastel: поверхности, компоненты, тосты.
+ * data-theme задаётся на <html> через themeStore.
+ * ============================================================ */
+
+[data-theme='cosmos'] body,
+[data-theme='cosmos'] html,
+[data-theme='cosmos'] #root {
+  background: transparent;
+}
+
+[data-theme='pastel'] body,
+[data-theme='pastel'] html,
+[data-theme='pastel'] #root {
+  background: transparent;
+  color: var(--text);
+}
+
+/* --- Карточки + модалки + нав --- */
+[data-theme='cosmos'] .glass-surface,
+[data-theme='cosmos'] .glass-modal-sheet,
+[data-theme='cosmos'] .bottom-nav__btn.glass-surface {
+  background: var(--glass-bg);
+  border-color: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+
+[data-theme='cosmos'] .habit-card.glass-surface:hover,
+[data-theme='cosmos'] .bottom-nav__btn.glass-surface:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 6px 8px rgba(0, 0, 0, 0.18),
+    0 18px 48px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='cosmos'] .habit-card--no-lives.glass-surface:hover {
+  border-color: rgba(255, 110, 110, 0.4);
+}
+
+[data-theme='cosmos'] .header__title {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme='cosmos'] .header__avatar {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='cosmos'] .app__empty-panel {
+  background: var(--glass-bg);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+}
+
+/* ============================================================
+ * PASTEL THEME
+ * ============================================================ */
+
+[data-theme='pastel'] .header__title {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .header__tagline {
+  color: #a49ab5;
+}
+
+[data-theme='pastel'] .header__avatar {
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px rgba(124, 92, 191, 0.18);
+  background: var(--accent-gradient);
+}
+
+[data-theme='pastel'] .header__freeze {
+  background: var(--freeze-bg);
+  border-color: var(--freeze-border);
+  color: var(--freeze-text);
+  box-shadow: 0 4px 14px rgba(124, 92, 191, 0.12);
+}
+
+[data-theme='pastel'] .header__freeze-icon {
+  color: #9b87e8;
+  filter: none;
+}
+
+[data-theme='pastel'] .habit-card__title {
+  color: #3f3654;
+}
+
+[data-theme='pastel'] .habit-card__fraction,
+[data-theme='pastel'] .habit-card__recurrence {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .habit-card__percent {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .habit-card__progress-container {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(196, 181, 253, 0.28);
+  box-shadow: inset 0 1px 3px rgba(124, 92, 191, 0.08);
+}
+
+[data-theme='pastel'] .habit-card__progress-bar {
+  background: var(--progress-gradient);
+  box-shadow: 0 0 10px rgba(196, 181, 253, 0.35);
+}
+
+[data-theme='pastel'] .habit-card__weekday {
+  color: var(--weekday-base);
+  text-shadow: none;
+}
+
+[data-theme='pastel'] .habit-card__weekday--dist-1,
+[data-theme='pastel'] .habit-card__weekday--dist-2,
+[data-theme='pastel'] .habit-card__weekday--dist-3 {
+  color: var(--weekday-base);
+}
+
+[data-theme='pastel'] .habit-card__weekday--dist-0 {
+  color: var(--text-secondary);
+}
+
+[data-theme='pastel'] .habit-card__weekday--today {
+  color: var(--weekday-today);
+  text-shadow: 0 0 8px rgba(255, 159, 92, 0.35);
+}
+
+[data-theme='pastel'] .habit-card__weekday--completed {
+  color: var(--weekday-completed);
+  text-shadow: 0 0 8px rgba(82, 201, 138, 0.35);
+}
+
+[data-theme='pastel'] .habit-card__weekday--selected {
+  color: #9b87e8;
+  text-shadow: none;
+}
+
+[data-theme='pastel'] .habit-card__weekday-separator {
+  display: none;
+}
+
+[data-theme='pastel'] .habit-card__weekdays:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+[data-theme='pastel'] .habit-card--no-lives {
+  border-color: rgba(240, 113, 120, 0.35);
+  box-shadow: var(--surface-shadow);
+}
+
+[data-theme='pastel'] .habit-card--no-lives::before {
+  background: linear-gradient(145deg, rgba(255, 200, 204, 0.35) 0%, rgba(255, 180, 188, 0.15) 100%);
+}
+
+[data-theme='pastel'] .habit-card--no-lives .habit-card__progress-container {
+  background: rgba(255, 230, 232, 0.55);
+  border-color: rgba(240, 113, 120, 0.2);
+}
+
+[data-theme='pastel'] .habit-widget {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(196, 181, 253, 0.35);
+  color: #5a5070;
+  box-shadow: 0 4px 12px rgba(124, 92, 191, 0.08);
+}
+
+[data-theme='pastel'] .habit-widget--timer {
+  background-image: var(--progress-gradient);
+  filter: none;
+}
+
+[data-theme='pastel'] .bottom-nav__btn {
+  color: var(--nav-icon);
+}
+
+[data-theme='pastel'] .bottom-nav__icon {
+  filter: drop-shadow(0 1px 2px rgba(124, 92, 191, 0.12));
+}
+
+[data-theme='pastel'] .bottom-nav__secondary {
+  color: var(--nav-icon);
+}
+
+/* --- Модалки --- */
+[data-theme='pastel'] .stats-modal__header h2,
+[data-theme='pastel'] .heatmap-modal__header h2,
+[data-theme='pastel'] .habit-cal-modal__header h2,
+[data-theme='pastel'] .checklist-modal__header h2,
+[data-theme='pastel'] .modal__header h2,
+[data-theme='pastel'] .habit-detail__header h2,
+[data-theme='pastel'] .widget-settings__header .glass-title {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .stats-modal__month-label,
+[data-theme='pastel'] .heatmap-modal__month-label,
+[data-theme='pastel'] .habit-cal-modal__month-label {
+  color: #655d78;
+}
+
+[data-theme='pastel'] .stats-modal__loading,
+[data-theme='pastel'] .heatmap-modal__loading,
+[data-theme='pastel'] .habit-cal-modal__loading,
+[data-theme='pastel'] .checklist-modal__loading,
+[data-theme='pastel'] .checklist-modal__empty {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .stats-modal__segment,
+[data-theme='pastel'] .checklist-modal__step-label {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .stats-modal__day-scores span,
+[data-theme='pastel'] .stats-modal__day-habit,
+[data-theme='pastel'] .habit-detail__lives-hint,
+[data-theme='pastel'] .habit-detail__progress span {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme='pastel'] .habit-detail__lives-row {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(196, 181, 253, 0.28);
+}
+
+[data-theme='pastel'] .checklist-modal__dot {
+  background: rgba(196, 181, 253, 0.25);
+}
+
+[data-theme='pastel'] .checklist-modal__dot--active {
+  background: var(--progress-gradient);
+}
+
+[data-theme='pastel'] .checklist-modal__habit {
+  color: var(--text);
+}
+
+[data-theme='pastel'] .rate-modal__header h3 {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .stats-modal__rate-btn--pressed {
+  color: var(--text-muted) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(196, 181, 253, 0.35) !important;
+  box-shadow: inset 0 2px 6px rgba(124, 92, 191, 0.08) !important;
+}
+
+/* --- График --- */
+[data-theme='pastel'] .chart-y-num {
+  fill: #9b87e8;
+}
+
+[data-theme='pastel'] .chart-x-label {
+  fill: var(--text-muted);
+}
+
+[data-theme='pastel'] .chart-grid {
+  stroke: rgba(196, 181, 253, 0.18);
+}
+
+[data-theme='pastel'] .chart-grid--major {
+  stroke: rgba(196, 181, 253, 0.32);
+}
+
+[data-theme='pastel'] .chart-axis {
+  stroke: rgba(196, 181, 253, 0.35);
+}
+
+[data-theme='pastel'] .chart-line {
+  stroke: url(#chartLineGrad);
+}
+
+[data-theme='pastel'] .chart-tooltip {
+  border-color: rgba(196, 181, 253, 0.35);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(245, 239, 255, 0.92)),
+    rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 30px rgba(124, 92, 191, 0.14);
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .chart-tooltip__head {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .chart-tooltip__head b {
+  color: #7c5cff;
+}
+
+[data-theme='pastel'] .chart-tooltip__scores,
+[data-theme='pastel'] .chart-tooltip__habit {
+  color: var(--text-secondary);
+}
+
+[data-theme='pastel'] .chart-empty {
+  color: var(--text-muted);
+}
+
+/* --- Heatmap / Habit calendar --- */
+[data-theme='pastel'] .heatmap-modal__title,
+[data-theme='pastel'] .heatmap__section-title,
+[data-theme='pastel'] .heatmap__weekday-head,
+[data-theme='pastel'] .habit-cal__weekday-head {
+  color: var(--heatmap-accent);
+}
+
+[data-theme='pastel'] .heatmap__legend-level,
+[data-theme='pastel'] .heatmap__summary,
+[data-theme='pastel'] .habit-cal__summary {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .heatmap__cell,
+[data-theme='pastel'] .habit-cal__cell {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(196, 181, 253, 0.28);
+}
+
+[data-theme='pastel'] .heatmap__cell--l1 {
+  background: rgba(196, 181, 253, 0.35);
+  border-color: rgba(155, 135, 232, 0.4);
+}
+
+[data-theme='pastel'] .heatmap__cell--l2 {
+  background: rgba(158, 228, 192, 0.45);
+  border-color: rgba(82, 201, 138, 0.4);
+}
+
+[data-theme='pastel'] .heatmap__cell--l3 {
+  background: rgba(158, 228, 192, 0.62);
+  border-color: rgba(82, 201, 138, 0.5);
+}
+
+[data-theme='pastel'] .heatmap__cell--l4,
+[data-theme='pastel'] .habit-cal__cell--done {
+  background: rgba(82, 201, 138, 0.82);
+  border-color: rgba(64, 180, 120, 0.55);
+  box-shadow: 0 0 10px rgba(82, 201, 138, 0.28);
+}
+
+[data-theme='pastel'] .heatmap__day-num,
+[data-theme='pastel'] .habit-cal__day-num {
+  color: var(--text-secondary);
+}
+
+[data-theme='pastel'] .heatmap__cell--l4 .heatmap__day-num,
+[data-theme='pastel'] .habit-cal__cell--done .habit-cal__day-num {
+  color: #fff;
+}
+
+[data-theme='pastel'] .habit-cal-modal__subtitle {
+  color: var(--text-muted);
+}
+
+/* --- Widget settings / timer --- */
+[data-theme='pastel'] .widget-settings__mode {
+  color: var(--text-secondary);
+  border-color: rgba(196, 181, 253, 0.3);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme='pastel'] .widget-settings__mode--active {
+  background: var(--accent-gradient);
+  color: var(--cta-text);
+  border-color: transparent;
+}
+
+[data-theme='pastel'] .widget-settings__label,
+[data-theme='pastel'] .widget-settings__hint {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .timer-wheel-picker__item {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .timer-wheel-picker__item--selected {
+  color: #7c5cff;
+}
+
+/* --- Toasts --- */
+.toast-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  box-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+[data-theme='pastel'] .toast-notice {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(196, 181, 253, 0.35);
+  color: #4a3560;
+  box-shadow: 0 12px 32px rgba(124, 92, 191, 0.14);
+}
+
+.toast-notice--visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-notice__icon-wrap--warn {
+  background: rgba(255, 149, 0, 0.14);
+  border: 1px solid rgba(255, 184, 0, 0.32);
+  color: #ffc233;
+}
+
+[data-theme='pastel'] .toast-notice__icon-wrap--warn {
+  background: rgba(255, 212, 168, 0.45);
+  border-color: rgba(255, 180, 120, 0.45);
+  color: #e8872a;
+  filter: none;
+}
+
+.toast-notice__icon-wrap--success {
+  background: rgba(0, 232, 176, 0.12);
+  border: 1px solid rgba(80, 232, 168, 0.3);
+  color: #62e8b8;
+}
+
+[data-theme='pastel'] .toast-notice__icon-wrap--success {
+  background: rgba(158, 228, 192, 0.4);
+  border-color: rgba(82, 201, 138, 0.45);
+  color: #3da872;
+  filter: none;
+}
+
+.toast-notice__icon-wrap--error {
+  background: rgba(255, 96, 96, 0.12);
+  border: 1px solid rgba(255, 120, 120, 0.28);
+  color: #ff8a8a;
+}
+
+[data-theme='pastel'] .toast-notice__icon-wrap--error {
+  background: rgba(255, 200, 204, 0.45);
+  border-color: rgba(240, 113, 120, 0.4);
+  color: #e05560;
+  filter: none;
+}
+
+.toast-notice__icon-wrap {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-notice__icon {
+  display: block;
+  opacity: 0.95;
+}
+
+.toast-notice__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- Add habit / checklist / detail / stats / rate --- */
+[data-theme='pastel'] .modal__subtitle,
+[data-theme='pastel'] .add-habit__section-label,
+[data-theme='pastel'] .add-habit__preset-desc,
+[data-theme='pastel'] .add-habit__field-label {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .add-habit__preset-name,
+[data-theme='pastel'] .add-habit__preset-card--selected .add-habit__preset-name {
+  color: var(--text);
+}
+
+[data-theme='pastel'] .add-habit__preset-card {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(196, 181, 253, 0.32);
+}
+
+[data-theme='pastel'] .add-habit__preset-card--selected {
+  border-color: rgba(155, 135, 232, 0.55);
+  background: rgba(237, 228, 255, 0.65);
+  box-shadow: 0 0 16px rgba(196, 181, 253, 0.25);
+}
+
+[data-theme='pastel'] .add-habit__preset-icon {
+  color: #7c5cff;
+}
+
+[data-theme='pastel'] .add-habit__recurrence-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme='pastel'] .checklist-modal__score-btn {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(196, 181, 253, 0.3);
+}
+
+[data-theme='pastel'] .checklist-modal__score-btn--selected {
+  background: var(--accent-gradient);
+  color: var(--cta-text);
+  border-color: transparent;
+}
+
+[data-theme='pastel'] .checklist-modal__mood-btn {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(196, 181, 253, 0.28);
+}
+
+[data-theme='pastel'] .checklist-modal__mood-btn--selected {
+  background: rgba(237, 228, 255, 0.85);
+  border-color: rgba(155, 135, 232, 0.5);
+  box-shadow: 0 0 12px rgba(196, 181, 253, 0.3);
+}
+
+[data-theme='pastel'] .habit-detail__stat-value {
+  color: #4a3560;
+}
+
+[data-theme='pastel'] .habit-detail__delete-btn {
+  color: #e05560;
+  background: rgba(255, 200, 204, 0.35);
+  border-color: rgba(240, 113, 120, 0.35);
+}
+
+[data-theme='pastel'] .stats-modal__nav-btn,
+[data-theme='pastel'] .heatmap-modal__nav-btn,
+[data-theme='pastel'] .habit-cal-modal__nav-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme='pastel'] .rate-modal__score {
+  color: var(--text-muted);
+}
+
+[data-theme='pastel'] .rate-modal__score--active {
+  background: var(--accent-gradient);
+  color: var(--cta-text);
+}
+
+[data-theme='pastel'] .timer-ring__track {
+  stroke: rgba(196, 181, 253, 0.25);
+}
+
+[data-theme='pastel'] .timer-ring__progress {
+  filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.35));
+}
+
+[data-theme='pastel'] .bottom-nav__btn {
+  color: var(--nav-icon);
+}
+
+[data-theme='pastel'] .glass-segment--active {
+  background: var(--accent-gradient);
+}
+
+[data-theme='pastel'] .glass-cta:not(:disabled) {
+  background: var(--accent-gradient);
+}
+
+[data-theme='pastel'] .app__empty-panel {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+
+/* SVG chart gradient — CSS vars на stop через ProductivityChart */
+[data-theme='pastel'] #chartLineGrad stop:nth-child(1) {
+  stop-color: var(--chart-line-start);
+}
+
+[data-theme='pastel'] #chartLineGrad stop:nth-child(2) {
+  stop-color: var(--chart-line-mid);
+}
+
+[data-theme='pastel'] #chartLineGrad stop:nth-child(3) {
+  stop-color: var(--chart-line-end);
+}

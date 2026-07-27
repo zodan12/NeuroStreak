@@ -1,0 +1,116 @@
+/* Фон: движущиеся орбы (glassmorphism demo) */
+
+.orbs-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000000;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  z-index: 1;
+  box-shadow:
+    inset 0 18px 26px rgba(255, 255, 255, 0.6),
+    inset -14px -14px 22px rgba(0, 0, 0, 0.3);
+  will-change: transform;
+}
+
+.orb--1 {
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle at 40% 30%, #fff, #ff6633, #cc3311);
+  bottom: 10%;
+  left: -5%;
+  animation: floatOrb4 15s infinite alternate ease-in-out;
+}
+
+.orb--2 {
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle at 42% 28%, #fff, #ff44cc, #aa22aa);
+  top: 6%;
+  left: 44%;
+  animation: floatOrb1 14s infinite alternate ease-in-out;
+}
+
+.orb--3 {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle at 45% 40%, #fff, #aa88ff, #6633cc);
+  top: 60%;
+  left: 10%;
+  animation: floatOrb6 17s infinite alternate ease-in-out;
+}
+
+.orb--4 {
+  width: 70px;
+  height: 70px;
+  background: radial-gradient(circle at 48% 25%, #fff, #ffee77, #ffaa33);
+  top: 20%;
+  right: 0%;
+  animation: floatOrb3 12s infinite alternate ease-in-out;
+}
+
+@keyframes floatOrb1 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(55px, 35px) rotate(360deg);
+  }
+}
+
+@keyframes floatOrb2 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50px, -70px) rotate(-320deg);
+  }
+}
+
+@keyframes floatOrb3 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(-80px, 50px) rotate(280deg);
+  }
+}
+
+@keyframes floatOrb4 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(60px, 40px) rotate(400deg);
+  }
+}
+
+@keyframes floatOrb5 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(-40px, -90px) rotate(-360deg);
+  }
+}
+
+@keyframes floatOrb6 {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(90px, -30px) rotate(300deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb {
+    animation: none !important;
+  }
+}

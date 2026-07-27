@@ -1,0 +1,36 @@
+.timer-ring {
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-ring__track {
+  fill: none;
+  stroke: var(--glass-border-soft);
+}
+
+.timer-ring__progress {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s linear;
+  filter: drop-shadow(0 0 8px rgba(0, 232, 176, 0.45));
+}
+
+.timer-ring__time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-family: Nunito, "Varela Round", "SF Pro Rounded", "Segoe UI", sans-serif;
+  background-image: var(--progress-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

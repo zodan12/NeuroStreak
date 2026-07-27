@@ -1,0 +1,263 @@
+.chart-wrap {
+  width: 100%;
+  padding: 6px 0;
+  position: relative;
+  overflow: visible;
+}
+
+.chart-svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-grid {
+  stroke: rgba(255, 255, 255, 0.045);
+  stroke-width: 0.35;
+  shape-rendering: crispEdges;
+}
+
+.chart-grid--major {
+  stroke: rgba(0, 232, 176, 0.12);
+}
+
+.chart-axis {
+  stroke: rgba(255, 255, 255, 0.11);
+  stroke-width: 0.55;
+  shape-rendering: crispEdges;
+}
+
+.chart-y-num {
+  fill: rgba(0, 212, 255, 0.48);
+  font-size: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-x-label {
+  fill: rgba(255, 255, 255, 0.35);
+  font-size: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-line {
+  stroke: url(#chartLineGrad);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.95;
+}
+
+.chart-line--underglow {
+  stroke: url(#chartLineGrad);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
+}
+
+.chart-dot {
+  stroke: none;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.chart-dot--today {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.6;
+  filter: drop-shadow(0 0 5px rgba(0, 232, 176, 0.75));
+}
+
+.chart-dot-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.chart-dot-hit:focus-visible .chart-dot {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 0.9;
+}
+
+.chart-dot-touch {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.chart-tooltip {
+  position: absolute;
+  z-index: 5;
+  width: min(210px, 68vw);
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(145deg, rgba(20, 28, 42, 0.84), rgba(5, 10, 24, 0.74)),
+    rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.38),
+    0 0 18px rgba(0, 232, 176, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px)) scale(0.96);
+  transform-origin: 50% 100%;
+  animation: chartTooltipIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 16, 30, 0.9);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.chart-tooltip--left {
+  transform: translate(0, calc(-100% - 14px)) scale(0.96);
+  transform-origin: 10% 100%;
+  animation-name: chartTooltipInLeft;
+}
+
+.chart-tooltip--left::after {
+  left: 16px;
+  transform: rotate(45deg);
+}
+
+.chart-tooltip--right {
+  transform: translate(-100%, calc(-100% - 14px)) scale(0.96);
+  transform-origin: 90% 100%;
+  animation-name: chartTooltipInRight;
+}
+
+.chart-tooltip--right::after {
+  left: auto;
+  right: 16px;
+  transform: rotate(45deg);
+}
+
+.chart-tooltip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.chart-tooltip__head b {
+  color: rgba(80, 232, 168, 0.98);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip__scores {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: rgba(220, 232, 255, 0.62);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip__habits {
+  display: grid;
+  gap: 4px;
+}
+
+.chart-tooltip__habit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(232, 238, 255, 0.68);
+  font-size: 12px;
+}
+
+.chart-tooltip__habit--done {
+  color: rgba(218, 255, 244, 0.9);
+  text-shadow: 0 0 10px rgba(0, 232, 176, 0.22);
+}
+
+.chart-tooltip__empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 12px;
+}
+
+@keyframes chartTooltipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 8px)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 14px)) scale(1);
+  }
+}
+
+@keyframes chartTooltipInLeft {
+  from {
+    opacity: 0;
+    transform: translate(0, calc(-100% - 8px)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, calc(-100% - 14px)) scale(1);
+  }
+}
+
+@keyframes chartTooltipInRight {
+  from {
+    opacity: 0;
+    transform: translate(-100%, calc(-100% - 8px)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-100%, calc(-100% - 14px)) scale(1);
+  }
+}
+
+.chart-empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 40px 0;
+}
+
+/* Быстрая прорисовка линии при открытии графика */
+.chart-wrap--draw .chart-line,
+.chart-wrap--draw .chart-line--underglow {
+  stroke-dasharray: var(--stroke-len, 1000);
+  stroke-dashoffset: var(--stroke-len, 1000);
+}
+
+.chart-wrap--draw .chart-line--underglow {
+  animation: chartDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+.chart-wrap--draw .chart-line {
+  animation: chartDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+@keyframes chartDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-wrap--draw .chart-line,
+  .chart-wrap--draw .chart-line--underglow {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

@@ -1,0 +1,502 @@
+/* Стеклянная карточка привычки — Pure Glass premium.
+ * Базовое стекло: .glass-surface + override в themes.css (Aurora). */
+
+.habit-card {
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.2, 0.64, 1), border-color 0.22s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.habit-card:hover {
+  transform: translateY(-2px);
+}
+
+.habit-card:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.habit-card--lives-zero {
+  border-color: rgba(255, 156, 86, 0.28);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.15),
+    0 14px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 156, 86, 0.1),
+    0 0 16px rgba(255, 120, 40, 0.1),
+    inset 0 1px 0 rgba(255, 180, 120, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.habit-card--no-lives {
+  border-color: rgba(255, 96, 96, 0.28);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.15),
+    0 14px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 80, 80, 0.1),
+    0 0 20px rgba(255, 60, 60, 0.12),
+    inset 0 1px 0 rgba(255, 140, 140, 0.1),
+    inset 0 -1px 0 rgba(60, 0, 0, 0.16);
+}
+
+.habit-card--no-lives::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 70, 70, 0.1) 0%,
+    rgba(160, 20, 35, 0.06) 48%,
+    rgba(255, 80, 80, 0.05) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.habit-card--no-lives:hover {
+  border-color: rgba(255, 110, 110, 0.38);
+}
+
+.habit-card--no-lives .habit-card__progress-container {
+  background: rgba(40, 0, 0, 0.32);
+  border-color: rgba(255, 100, 100, 0.12);
+}
+
+/* ----- Шапка ----- */
+.habit-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  position: relative;
+  z-index: 3;
+}
+
+.habit-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.habit-card__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 24px;
+}
+
+.habit-widget-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.habit-widget-combo .habit-widget--counter:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.habit-widget--timer-reveal {
+  animation: habitWidgetTimerReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+@keyframes habitWidgetTimerReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-widget--timer-reveal {
+    animation: none !important;
+  }
+}
+
+.habit-card__tools .habit-lives {
+  height: 24px;
+  align-items: center;
+}
+
+.habit-widget {
+  min-width: 74px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(0, 212, 255, 0.16) 0%, rgba(0, 232, 176, 0.16) 55%, rgba(80, 232, 168, 0.16) 100%),
+    rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 12px rgba(0, 232, 176, 0.18);
+  color: rgba(224, 255, 248, 0.96);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-family: Inter, "SF Pro Display", "Segoe UI", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.habit-widget:hover {
+  border-color: rgba(80, 232, 168, 0.36);
+  color: #f3fffd;
+}
+
+.habit-widget:active {
+  transform: scale(0.96);
+}
+
+.habit-widget--timer {
+  min-width: auto;
+  width: auto;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 2px;
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: Nunito, "Varela Round", "SF Pro Rounded", "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  line-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(90deg, #00d4ff 0%, #00e8b0 55%, #50e8a8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 0 3px rgba(0, 212, 255, 0.55))
+    drop-shadow(0 0 10px rgba(0, 232, 176, 0.38))
+    drop-shadow(0 0 18px rgba(80, 232, 168, 0.22));
+}
+
+.habit-widget--timer-display {
+  cursor: pointer;
+  user-select: none;
+}
+
+.habit-widget--timer-display:active {
+  transform: scale(0.96);
+}
+
+.habit-widget--timer.habit-widget--running {
+  box-shadow: none;
+  filter:
+    drop-shadow(0 0 5px rgba(0, 212, 255, 0.72))
+    drop-shadow(0 0 14px rgba(0, 232, 176, 0.55))
+    drop-shadow(0 0 26px rgba(80, 232, 168, 0.35));
+}
+
+.habit-widget--timer-complete {
+  background-image: none;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
+  filter: none;
+}
+
+.habit-widget__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.habit-widget__check-svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 3px rgba(0, 212, 255, 0.55))
+    drop-shadow(0 0 10px rgba(0, 232, 176, 0.38))
+    drop-shadow(0 0 16px rgba(80, 232, 168, 0.22));
+}
+
+.habit-widget__check-path {
+  fill: none;
+  opacity: 0.98;
+}
+
+.habit-widget__check-path--glow {
+  stroke-width: 6;
+  opacity: 0.2;
+}
+
+.habit-widget__check--animate {
+  animation: habitWidgetCheckReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.habit-widget__check--animate .habit-widget__check-path:not(.habit-widget__check-path--glow) {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: habitWidgetCheckDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+.habit-widget__check--animate .habit-widget__check-path--glow {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: habitWidgetCheckDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+@keyframes habitWidgetCheckDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes habitWidgetCheckReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-widget__check--animate,
+  .habit-widget__check--animate .habit-widget__check-path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.habit-widget--counter.habit-widget--done {
+  opacity: 0.78;
+}
+
+.habit-card__recurrence {
+  margin: -6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.habit-card__heart {
+  display: block;
+  flex-shrink: 0;
+}
+
+.habit-card__heart--alive {
+  filter:
+    drop-shadow(0 1px 2px rgba(69, 10, 10, 0.65))
+    drop-shadow(0 3px 8px rgba(239, 68, 68, 0.42))
+    drop-shadow(0 0 14px rgba(255, 92, 92, 0.22));
+}
+
+.habit-card__heart--dead {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  opacity: 0.78;
+}
+
+/* ----- Прогресс-бар ----- */
+.habit-card__progress-container {
+  height: 11px;
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 3;
+}
+
+.habit-card__progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00d4ff 0%, #00e8b0 55%, #50e8a8 100%);
+  border-radius: 9999px;
+  box-shadow:
+    0 0 12px rgba(0, 232, 176, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ----- Низ ----- */
+.habit-card__footer {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 3;
+}
+
+.habit-card__fraction {
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+.habit-card__weekdays {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 127px;
+  width: 100%;
+  padding: 2px 1px;
+  margin: -2px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  isolation: isolate;
+  transition: background 0.15s ease;
+}
+
+.habit-card__weekdays-wheel {
+  max-width: 172px;
+  padding: 5px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.habit-card__weekdays:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.habit-card__weekdays:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.habit-card__weekday-slot {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.habit-card__weekday {
+  display: inline-block;
+  min-width: 18px;
+  text-align: center;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.012em;
+  color: var(--text-muted);
+  font-family: Inter, "SF Pro Text", "Segoe UI", sans-serif;
+  transition:
+    color 0.18s ease,
+    text-shadow 0.18s ease,
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    font-size 0.18s ease;
+  transform-origin: center center;
+}
+
+.habit-card__weekday--dist-0 {
+  font-size: 11.8px;
+  font-weight: 650;
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.habit-card__weekday--dist-1 {
+  font-size: 10.2px;
+  font-weight: 500;
+  opacity: 0.5;
+  transform: scale(0.94);
+}
+
+.habit-card__weekday--dist-2 {
+  font-size: 9.4px;
+  font-weight: 400;
+  opacity: 0.28;
+  transform: scale(0.88);
+}
+
+.habit-card__weekday--dist-3 {
+  font-size: 8.8px;
+  font-weight: 350;
+  opacity: 0.14;
+  transform: scale(0.82);
+}
+
+.habit-card__weekday--dist-0.habit-card__weekday--today {
+  font-size: 12.2px;
+  font-weight: 700;
+}
+
+.habit-card__weekday--dist-0.habit-card__weekday--completed,
+.habit-card__weekday--dist-0.habit-card__weekday--selected {
+  opacity: 1;
+}
+
+.habit-card__weekday--selected {
+  color: rgba(220, 255, 249, 0.98);
+  text-shadow:
+    0 0 8px rgba(0, 232, 176, 0.46),
+    0 0 16px rgba(80, 232, 168, 0.28),
+    0 0 24px rgba(0, 212, 255, 0.18);
+}
+
+.habit-card__weekday--completed {
+  color: rgba(120, 255, 180, 1);
+  text-shadow:
+    0 0 9px rgba(64, 255, 179, 0.52),
+    0 0 16px rgba(52, 232, 132, 0.36),
+    0 0 24px rgba(24, 198, 110, 0.22);
+}
+
+.habit-card__weekday--today {
+  color: rgba(255, 156, 86, 1);
+  text-shadow:
+    0 0 8px rgba(255, 142, 64, 0.55),
+    0 0 16px rgba(255, 118, 34, 0.34),
+    0 0 24px rgba(255, 98, 24, 0.2);
+}
+
+.habit-card__weekday--today.habit-card__weekday--selected {
+  color: rgba(255, 188, 132, 1);
+  text-shadow:
+    0 0 9px rgba(255, 145, 66, 0.56),
+    0 0 17px rgba(255, 114, 31, 0.34),
+    0 0 22px rgba(0, 232, 176, 0.24);
+}
+
+.habit-card__percent {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
